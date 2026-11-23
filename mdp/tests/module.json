@@ -1,0 +1,30 @@
+{
+  "targets": {
+    "test_flowmq_mdp": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_mdp.c"]
+      },
+      "private": {
+        "deps": ["flowmq_mdp", "saltsbase_tinytest"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-mdp"],
+        "timeout": 60
+      }
+    },
+    "test_flowmq_mdp_fanout": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_fanout.c"]
+      },
+      "private": {
+        "deps": ["flowmq_mdp", "saltsbase_tinytest"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-mdp"],
+        "timeout": 60
+      }
+    }
+  }
+}

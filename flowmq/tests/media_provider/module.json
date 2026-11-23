@@ -1,0 +1,13 @@
+{
+  "name": "test_flowmq_media_provider_schema",
+  "kind": "executable",
+  "sources": {
+    "files": ["test_flowmq_media_provider_schema.c"]
+  },
+  "private": {
+    "deps": ["flowmq", "saltsbase_tinytest"]
+  },
+  "test": {
+    "labels": ["flowmq", "flowmq-application"]
+  }
+}

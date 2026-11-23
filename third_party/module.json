@@ -1,0 +1,129 @@
+{
+  "targets": {
+    "saltsbase_core": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:SALTS_BASE_ROOT}/include"],
+        "libs": ["${envPath:SALTS_BASE_ROOT}/lib/libsalts.dll.a", "pthread"],
+        "defines": {
+          "HAS_ZSTD": "1"
+        }
+      },
+      "runtimeBins": ["${envPath:SALTS_BASE_ROOT}/bin/libsalts.dll"]
+    },
+    "saltsbase_coroutine": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:SALTS_BASE_ROOT}/include"],
+        "libs": ["${envPath:SALTS_BASE_ROOT}/lib/libcoroutine.a"],
+        "deps": ["saltsbase_core"]
+      }
+    },
+    "saltsbase_native_io": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:SALTS_BASE_ROOT}/include"],
+        "libs": ["${envPath:SALTS_BASE_ROOT}/lib/libnative_io.a", "ws2_32"],
+        "deps": ["saltsbase_core", "saltsbase_coroutine"]
+      }
+    },
+    "saltsbase_tinytest": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:SALTS_BASE_ROOT}/include"],
+        "libs": ["${envPath:SALTS_BASE_ROOT}/lib/libsaltscore_tinytest.a"]
+      }
+    },
+    "saltsbase_cserde": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:SALTS_BASE_ROOT}/include"],
+        "libs": ["${envPath:SALTS_BASE_ROOT}/lib/libsaltscore_cserde.a"]
+      }
+    },
+    "saltsbase_query": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:SALTS_BASE_ROOT}/include"],
+        "libs": ["${envPath:SALTS_BASE_ROOT}/lib/libquery_vm.a"]
+      }
+    },
+    "saltsbase_json": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:SALTS_BASE_ROOT}/include"],
+        "libs": ["${envPath:SALTS_BASE_ROOT}/lib/libjson_parser.a"],
+        "deps": ["saltsbase_core", "saltsbase_query"]
+      }
+    },
+    "cmeta_cmeta": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:CMETA_ROOT}/include"],
+        "libs": ["${envPath:CMETA_ROOT}/lib/libcmeta_cmeta.a"],
+        "deps": ["saltsbase_core"]
+      }
+    },
+    "cmeta_cstl": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:CMETA_ROOT}/include"],
+        "libs": ["${envPath:CMETA_ROOT}/lib/libcmeta_cstl.a"],
+        "deps": ["cmeta_cmeta"]
+      }
+    },
+    "cmeta_cflow": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:CMETA_ROOT}/include"],
+        "libs": ["${envPath:CMETA_ROOT}/lib/libcmeta_cflow.a", "ws2_32"],
+        "deps": ["cmeta_cmeta", "saltsbase_native_io", "saltsbase_core"]
+      }
+    },
+    "salts_databind": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:SALTS_UTILS_ROOT}/include"],
+        "libs": ["${envPath:SALTS_UTILS_ROOT}/lib/libdata_bind.dll.a"],
+        "deps": ["saltsbase_core", "cmeta_cmeta", "cmeta_cstl", "saltsbase_cserde", "cmeta_cflow"]
+      },
+      "runtimeBins": ["${envPath:SALTS_UTILS_ROOT}/bin/libdata_bind.dll"]
+    },
+    "salts_cnet": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:SALTS_CNET_ROOT}/include"],
+        "libs": ["${envPath:SALTS_CNET_ROOT}/lib/libcnet.dll.a"],
+        "deps": ["saltsbase_native_io"]
+      },
+      "runtimeBins": [
+        "${envPath:SALTS_CNET_ROOT}/bin/cnet.dll",
+        "${envPath:SALTS_CNET_ROOT}/bin/salts_crypto.dll"
+      ]
+    },
+    "turbodb_orm": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["${envPath:TURBODB_ROOT}/include", "${envPath:TURBODB_ROOT}/include/shared/orm"],
+        "libs": ["${envPath:TURBODB_ROOT}/lib/libturbo_orm.dll.a"],
+        "deps": ["saltsbase_core", "cmeta_cflow"]
+      },
+      "runtimeDeps": ["salts_databind"],
+      "runtimeBins": ["${envPath:TURBODB_ROOT}/bin/libturbo_orm.dll"]
+    },
+    "vcpkg_llhttp": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["$vcpkg/include"],
+        "libs": ["$vcpkgConfig/lib/libllhttp.a"]
+      }
+    },
+    "vcpkg_gmssl": {
+      "kind": "prebuilt",
+      "public": {
+        "requiredIncludeDirs": ["$vcpkg/include"],
+        "libs": ["$vcpkgConfig/lib/libgmssl.a", "ws2_32"]
+      }
+    }
+  }
+}

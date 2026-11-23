@@ -1,0 +1,216 @@
+{
+  "forEach": [
+    {
+      "files": ["test_flowmq_destination.c", "test_flowmq_owner.c", "test_flowmq_peer_pool.c"],
+      "target": {
+        "kind": "executable",
+        "private": {
+          "deps": ["flowmq_transport_test", "saltsbase_tinytest"]
+        },
+        "test": {
+          "labels": ["flowmq", "flowmq-transport"]
+        }
+      }
+    }
+  ],
+  "targets": {
+    "test_flowmq_socket": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_socket.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"]
+      }
+    },
+    "test_flowmq_socket_pool": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_socket.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime"],
+        "defines": {
+          "FLOWMQ_TEST_PEER_POOL": "1"
+        }
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"]
+      }
+    },
+    "test_flowmq_progress": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_progress.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "salts_cnet", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime", "../../src/transport/cnet"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 30
+      }
+    },
+    "test_flowmq_progress_pool": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_progress.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "salts_cnet", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime", "../../src/transport/cnet"],
+        "defines": {
+          "FLOWMQ_TEST_PEER_POOL": "1"
+        }
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 30
+      }
+    },
+    "test_flowmq_owner_fault": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_owner_fault.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"]
+      }
+    },
+    "test_flowmq_owner_fault_pool": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_owner_fault.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime"],
+        "defines": {
+          "FLOWMQ_TEST_PEER_POOL": "1"
+        }
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"]
+      }
+    },
+    "test_flowmq_owner_listener_fault": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_owner_fault.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime"],
+        "defines": {
+          "FLOWMQ_TEST_OWNER_LISTENER": "1"
+        }
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 60
+      }
+    },
+    "test_flowmq_owner_listener_fault_pool": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_owner_fault.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime"],
+        "defines": {
+          "FLOWMQ_TEST_PEER_POOL": "1",
+          "FLOWMQ_TEST_OWNER_LISTENER": "1"
+        }
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 60
+      }
+    },
+    "test_flowmq_owner_listener": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_owner_listener.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime"],
+        "defines": {
+          "FLOWMQ_TEST_OWNER_LISTENER": "1"
+        }
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 60
+      }
+    },
+    "test_flowmq_owner_listener_pool": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_owner_listener.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime"],
+        "defines": {
+          "FLOWMQ_TEST_PEER_POOL": "1",
+          "FLOWMQ_TEST_OWNER_LISTENER": "1"
+        }
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 60
+      }
+    },
+    "test_flowmq_owner_batch": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_owner_batch.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"]
+      }
+    },
+    "test_flowmq_socket_option": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_socket_option.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime", "../../src/core/pattern"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"]
+      }
+    },
+    "test_flowmq_peer_state": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_peer_state.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/runtime", "../../src/core/session"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"]
+      }
+    }
+  }
+}

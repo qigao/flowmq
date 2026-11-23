@@ -1,0 +1,52 @@
+{
+  "include": ["slates/Platforms.json", "slates/Tools.json"],
+  "env": [
+    "LLVM_MINGW_ROOT", "VCPKG_INSTALLED_DIR", "SALTS_BASE_ROOT", "CMETA_ROOT",
+    "SALTS_UTILS_ROOT", "SALTS_CNET_ROOT", "TURBODB_ROOT"
+  ],
+  "defaultPreset": "release",
+  "modules": ["third_party", "flowmq", "delivery", "mdp", "rpc", "examples"],
+  "presets": {
+    "base": {
+      "cStd": "c11",
+      "cxxStd": "c++17",
+      "tests": false
+    },
+    "release": {
+      "inherits": "base",
+      "config": "release",
+      "buildDir": "build/slate-release",
+      "options": {
+        "optimization": "speed"
+      },
+      "defines": {
+        "NDEBUG": null
+      }
+    },
+    "debug": {
+      "inherits": "base",
+      "config": "debug",
+      "buildDir": "build/slate-debug",
+      "options": {
+        "optimization": "none",
+        "debugInfo": "full"
+      }
+    },
+    "tests": {
+      "inherits": "release",
+      "buildDir": "build/slate-tests",
+      "tests": true
+    },
+    "debug-tests": {
+      "inherits": "debug",
+      "buildDir": "build/slate-debug-tests",
+      "tests": true
+    },
+    "benchmark": {
+      "inherits": "release",
+      "config": "benchmark",
+      "buildDir": "build/slate-benchmark",
+      "tests": true
+    }
+  }
+}

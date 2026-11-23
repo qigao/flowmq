@@ -1,0 +1,13 @@
+{
+  "name": "test_flowmq_tls_identity_map",
+  "kind": "executable",
+  "sources": {
+    "files": ["test_flowmq_tls_identity_map.c"]
+  },
+  "private": {
+    "deps": ["flowmq_core", "saltsbase_tinytest"]
+  },
+  "test": {
+    "labels": ["flowmq", "flowmq-core"]
+  }
+}

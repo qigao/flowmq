@@ -106,6 +106,33 @@ linux-clang-x64` to select the three host generator SDKs. The
 CTest on Windows, Linux, and macOS and cross-builds and installs on Android.
 The release includes per-platform SDK archives and `SHA256SUMS`.
 
+### Slate on Windows x64
+
+Use Slate 0.1.14 with Ninja, CMake, and LLVM-MinGW. Restore the
+`windows-llvm-mingw-x64` SDKs and the `qigao-x64-windows-llvm-mingw` vcpkg
+bundle using the dependency workflow above. Set `LLVM_MINGW_ROOT`,
+`VCPKG_INSTALLED_DIR`, `SALTS_BASE_ROOT`, `CMETA_ROOT`, `SALTS_UTILS_ROOT`,
+`SALTS_CNET_ROOT`, and `TURBODB_ROOT` in `.env` or the process environment.
+Use the paths returned by the restore step. The process environment takes
+precedence over `.env`.
+
+```powershell
+slate doctor --preset release
+slate build --preset release
+slate build --preset debug
+slate test --preset tests --list
+slate test --preset tests
+slate test --preset debug-tests --label flowmq-delivery
+slate test --preset benchmark --label benchmark
+```
+
+The `release` and `debug` presets build the FlowMQ libraries and examples
+under `build/slate-*`. The test presets run the existing Windows correctness
+suites, including the example tests and delivery crash recovery. The
+`benchmark` preset registers the standard Windows performance cases. Use
+the CMake presets for other platforms, optional ZeroMQ comparisons, SDK
+installation, and release packaging.
+
 ### Build options
 
 | CMake option | Default | Purpose |

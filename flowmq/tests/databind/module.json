@@ -1,0 +1,116 @@
+{
+  "targets": {
+    "flowmq_databind_channel_fixture_native": {
+      "kind": "static",
+      "sources": {
+        "files": ["$builddir/generated/databind/channel/flowmq_contract_channel_native.c"]
+      },
+      "public": {
+        "includeDirs": ["$builddir/generated/databind/channel"],
+        "deps": ["salts_databind", "flowmq"]
+      },
+      "testOnly": true,
+      "preTasks": [
+        {
+          "name": "generate_channel",
+          "tool": "salts-idlc",
+          "inputs": [
+            "channel.schema",
+            "channel_config.json",
+            "${envPath:SALTS_UTILS_ROOT}/bin/salts-idlc${host:exe}",
+            "${envPath:SALTS_BASE_ROOT}/bin/libsalts.dll",
+            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_guest_adapter.mustache",
+            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_structs.mustache",
+            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_typed_source.mustache"
+          ],
+          "outputs": [
+            "$builddir/generated/databind/channel/flowmq_contract_channel_native.h",
+            "$builddir/generated/databind/channel/flowmq_contract_channel_native.c",
+            "$builddir/generated/databind/channel/flowmq_contract_channel.flowmq.h"
+          ],
+          "args": [
+            "$moduledir/channel.schema",
+            "--lang",
+            "c",
+            "--output",
+            "$builddir/generated/databind/channel/flowmq_contract_channel_native.h",
+            "--binary-codec",
+            "--artifact-name",
+            "flowmq_contract_channel",
+            "--transports",
+            "flowmq",
+            "--source-output",
+            "$builddir/generated/databind/channel/flowmq_contract_channel_native.c",
+            "--projection-config",
+            "$moduledir/channel_config.json"
+          ]
+        }
+      ]
+    },
+    "flowmq_databind_service_fixture_native": {
+      "kind": "static",
+      "sources": {
+        "files": ["$builddir/generated/databind/service/flowmq_contract_service_native.c"]
+      },
+      "public": {
+        "includeDirs": ["$builddir/generated/databind/service"],
+        "deps": ["salts_databind", "flowmq"]
+      },
+      "testOnly": true,
+      "preTasks": [
+        {
+          "name": "generate_service",
+          "tool": "salts-idlc",
+          "inputs": [
+            "service.schema",
+            "service_config.json",
+            "${envPath:SALTS_UTILS_ROOT}/bin/salts-idlc${host:exe}",
+            "${envPath:SALTS_BASE_ROOT}/bin/libsalts.dll",
+            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_guest_adapter.mustache",
+            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_structs.mustache",
+            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_typed_source.mustache"
+          ],
+          "outputs": [
+            "$builddir/generated/databind/service/flowmq_contract_service_native.h",
+            "$builddir/generated/databind/service/flowmq_contract_service_native.c",
+            "$builddir/generated/databind/service/flowmq_contract_service.flowmq.h"
+          ],
+          "args": [
+            "$moduledir/service.schema",
+            "--lang",
+            "c",
+            "--output",
+            "$builddir/generated/databind/service/flowmq_contract_service_native.h",
+            "--binary-codec",
+            "--artifact-name",
+            "flowmq_contract_service",
+            "--transports",
+            "flowmq",
+            "--source-output",
+            "$builddir/generated/databind/service/flowmq_contract_service_native.c",
+            "--projection-config",
+            "$moduledir/service_config.json"
+          ]
+        }
+      ]
+    },
+    "test_flowmq_databind_projection": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_databind_projection.c"]
+      },
+      "private": {
+        "deps": [
+          "flowmq",
+          "salts_databind",
+          "flowmq_databind_channel_fixture_native",
+          "flowmq_databind_service_fixture_native",
+          "saltsbase_tinytest"
+        ]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-application", "flowmq-databind"]
+      }
+    }
+  }
+}

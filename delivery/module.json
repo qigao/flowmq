@@ -1,0 +1,12 @@
+{
+  "name": "flowmq_delivery",
+  "kind": "static",
+  "sources": {
+    "files": ["src/delivery.c"]
+  },
+  "public": {
+    "includeDirs": ["include"],
+    "deps": ["turbodb_orm"]
+  },
+  "include": ["tests/module.json"]
+}

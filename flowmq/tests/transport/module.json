@@ -1,0 +1,72 @@
+{
+  "forEach": [
+    {
+      "files": ["test_flowmq_transport.c"],
+      "target": {
+        "kind": "executable",
+        "private": {
+          "deps": ["flowmq_transport_test", "saltsbase_tinytest"]
+        },
+        "test": {
+          "labels": ["flowmq", "flowmq-transport"]
+        }
+      }
+    },
+    {
+      "files": ["test_flowmq_ipc.c"],
+      "target": {
+        "kind": "executable",
+        "private": {
+          "deps": ["flowmq_transport_test", "saltsbase_tinytest"]
+        },
+        "test": {
+          "labels": ["flowmq", "flowmq-transport"],
+          "timeout": 30
+        }
+      }
+    }
+  ],
+  "targets": {
+    "test_flowmq_listener_external": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_listener_external.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "salts_cnet", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/transport/cnet", "../../src/runtime"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 30
+      }
+    },
+    "test_flowmq_message_transport": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_message_transport.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "salts_cnet", "saltsbase_tinytest"],
+        "includeDirs": ["../runtime", "../../src/runtime", "../../src/transport/cnet"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 60
+      }
+    },
+    "test_flowmq_kcp_impairment": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_kcp_impairment.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "salts_cnet", "saltsbase_native_io", "saltsbase_tinytest"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 30
+      }
+    }
+  }
+}

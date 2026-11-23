@@ -1,0 +1,207 @@
+{
+  "targets": {
+    "flowmq_protocol_roundtrip": {
+      "kind": "executable",
+      "sources": {
+        "files": ["protocol_roundtrip.c"]
+      },
+      "private": {
+        "deps": ["flowmq_protocol"]
+      }
+    },
+    "flowmq_segmented_frame": {
+      "kind": "executable",
+      "sources": {
+        "files": ["segmented_frame.c"]
+      },
+      "private": {
+        "deps": ["flowmq_protocol"]
+      }
+    },
+    "flowmq_security_hello": {
+      "kind": "executable",
+      "sources": {
+        "files": ["security_hello.c"]
+      },
+      "private": {
+        "deps": ["flowmq_protocol"]
+      }
+    },
+    "flowmq_multicore_reqrep": {
+      "kind": "executable",
+      "sources": {
+        "files": ["multicore_reqrep.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport"]
+      }
+    },
+    "flowmq_mdp_echo": {
+      "kind": "executable",
+      "sources": {
+        "files": ["mdp_echo.c"]
+      },
+      "private": {
+        "deps": ["flowmq_rpc"]
+      }
+    },
+    "flowmq_rpc_quote": {
+      "kind": "executable",
+      "sources": {
+        "files": ["rpc_quote.c"]
+      },
+      "private": {
+        "deps": ["flowmq_rpc", "cmeta_cflow"]
+      }
+    },
+    "test_flowmq_rpc_quote": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_rpc_quote"],
+      "test": {
+        "labels": ["flowmq", "flowmq-rpc", "example"],
+        "timeout": 15,
+        "program": "${artifact:flowmq_rpc_quote}"
+      }
+    },
+    "test_flowmq_rpc_quote_concurrent": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_rpc_quote"],
+      "test": {
+        "labels": ["flowmq", "flowmq-rpc", "example"],
+        "timeout": 15,
+        "program": "${artifact:flowmq_rpc_quote}",
+        "args": ["--concurrent"]
+      }
+    },
+    "test_flowmq_rpc_echo": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_mdp_echo"],
+      "test": {
+        "labels": ["flowmq", "flowmq-rpc", "example"],
+        "timeout": 15,
+        "program": "${artifact:flowmq_mdp_echo}",
+        "args": ["--rpc", "hello", "ws://127.0.0.1:0/fmq", "kcp://127.0.0.1:0?conv=42"]
+      }
+    },
+    "test_flowmq_mdp_echo": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_mdp_echo"],
+      "test": {
+        "labels": ["flowmq", "flowmq-mdp", "example"],
+        "timeout": 15,
+        "program": "${artifact:flowmq_mdp_echo}",
+        "args": ["hello"]
+      }
+    },
+    "test_flowmq_mdp_echo_tcp_ws": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_mdp_echo"],
+      "test": {
+        "labels": ["flowmq", "flowmq-mdp", "example"],
+        "timeout": 15,
+        "program": "${artifact:flowmq_mdp_echo}",
+        "args": ["hello", "tcp://127.0.0.1:0", "ws://127.0.0.1:0/fmq"]
+      }
+    },
+    "test_flowmq_mdp_echo_tcp_kcp": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_mdp_echo"],
+      "test": {
+        "labels": ["flowmq", "flowmq-mdp", "example"],
+        "timeout": 15,
+        "program": "${artifact:flowmq_mdp_echo}",
+        "args": ["hello", "tcp://127.0.0.1:0", "kcp://127.0.0.1:0?conv=42"]
+      }
+    },
+    "test_flowmq_mdp_echo_ws_tcp": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_mdp_echo"],
+      "test": {
+        "labels": ["flowmq", "flowmq-mdp", "example"],
+        "timeout": 15,
+        "program": "${artifact:flowmq_mdp_echo}",
+        "args": ["hello", "ws://127.0.0.1:0/fmq", "tcp://127.0.0.1:0"]
+      }
+    },
+    "test_flowmq_mdp_echo_ws_ws": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_mdp_echo"],
+      "test": {
+        "labels": ["flowmq", "flowmq-mdp", "example"],
+        "timeout": 15,
+        "program": "${artifact:flowmq_mdp_echo}",
+        "args": ["hello", "ws://127.0.0.1:0/fmq", "ws://127.0.0.1:0/fmq"]
+      }
+    },
+    "test_flowmq_mdp_echo_ws_kcp": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_mdp_echo"],
+      "test": {
+        "labels": ["flowmq", "flowmq-mdp", "example"],
+        "timeout": 15,
+        "program": "${artifact:flowmq_mdp_echo}",
+        "args": ["hello", "ws://127.0.0.1:0/fmq", "kcp://127.0.0.1:0?conv=42"]
+      }
+    },
+    "test_flowmq_mdp_echo_kcp_tcp": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_mdp_echo"],
+      "test": {
+        "labels": ["flowmq", "flowmq-mdp", "example"],
+        "timeout": 15,
+        "program": "${artifact:flowmq_mdp_echo}",
+        "args": ["hello", "kcp://127.0.0.1:0?conv=42", "tcp://127.0.0.1:0"]
+      }
+    },
+    "test_flowmq_mdp_echo_kcp_ws": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_mdp_echo"],
+      "test": {
+        "labels": ["flowmq", "flowmq-mdp", "example"],
+        "timeout": 15,
+        "program": "${artifact:flowmq_mdp_echo}",
+        "args": ["hello", "kcp://127.0.0.1:0?conv=42", "ws://127.0.0.1:0/fmq"]
+      }
+    },
+    "test_flowmq_mdp_echo_kcp_kcp": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_mdp_echo"],
+      "test": {
+        "labels": ["flowmq", "flowmq-mdp", "example"],
+        "timeout": 15,
+        "program": "${artifact:flowmq_mdp_echo}",
+        "args": ["hello", "kcp://127.0.0.1:0?conv=42", "kcp://127.0.0.1:0?conv=42"]
+      }
+    },
+    "test_flowmq_multicore_reqrep_1": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_multicore_reqrep"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport", "example"],
+        "timeout": 60,
+        "program": "${artifact:flowmq_multicore_reqrep}",
+        "args": ["1", "100"]
+      }
+    },
+    "test_flowmq_multicore_reqrep_4": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_multicore_reqrep"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport", "example"],
+        "timeout": 60,
+        "program": "${artifact:flowmq_multicore_reqrep}",
+        "args": ["4", "100"]
+      }
+    },
+    "test_flowmq_multicore_reqrep_16": {
+      "kind": "header_only",
+      "runtimeDeps": ["flowmq_multicore_reqrep"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport", "example"],
+        "timeout": 60,
+        "program": "${artifact:flowmq_multicore_reqrep}",
+        "args": ["16", "100"]
+      }
+    }
+  }
+}

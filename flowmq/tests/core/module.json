@@ -1,0 +1,44 @@
+{
+  "forEach": [
+    {
+      "files": ["test_flowmq_core.c"],
+      "target": {
+        "kind": "executable",
+        "private": {
+          "deps": ["flowmq_core", "saltsbase_tinytest"]
+        },
+        "test": {
+          "labels": ["flowmq", "flowmq-core"]
+        }
+      }
+    },
+    {
+      "files": ["test_flowmq_pattern*.c", "test_flowmq_flow_control.c"],
+      "target": {
+        "kind": "executable",
+        "private": {
+          "deps": ["flowmq_core", "saltsbase_tinytest"],
+          "includeDirs": ["../../src/core/pattern", "../../src/core/session"]
+        },
+        "test": {
+          "labels": ["flowmq", "flowmq-core"]
+        }
+      }
+    }
+  ],
+  "targets": {
+    "test_flowmq_subscription_set": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_subscription_set.c"]
+      },
+      "private": {
+        "deps": ["flowmq_core", "cmeta_cstl", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/core/pattern", "../../src/core/session"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-core"]
+      }
+    }
+  }
+}

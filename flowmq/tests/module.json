@@ -1,0 +1,11 @@
+{
+  "include": [
+    "protocol/module.json",
+    "core/module.json",
+    "security/module.json",
+    "transport/module.json",
+    "runtime/module.json",
+    "media_provider/module.json",
+    "databind/module.json"
+  ]
+}

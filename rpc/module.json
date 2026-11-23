@@ -1,0 +1,12 @@
+{
+  "name": "flowmq_rpc",
+  "kind": "static",
+  "sources": {
+    "files": ["src/client.c", "src/codec.c", "src/engine.c", "src/scheduler.c", "src/server.c"]
+  },
+  "public": {
+    "includeDirs": ["include"],
+    "deps": ["flowmq_mdp", "saltsbase_json"]
+  },
+  "include": ["tests/module.json"]
+}

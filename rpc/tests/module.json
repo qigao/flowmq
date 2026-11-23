@@ -1,0 +1,30 @@
+{
+  "targets": {
+    "test_flowmq_rpc": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_rpc.c"]
+      },
+      "private": {
+        "deps": ["flowmq_rpc", "saltsbase_tinytest"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-rpc"],
+        "timeout": 60
+      }
+    },
+    "test_flowmq_rpc_scheduler": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_scheduler.c"]
+      },
+      "private": {
+        "deps": ["flowmq_rpc", "saltsbase_tinytest"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-rpc"],
+        "timeout": 60
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "targets": {
+    "test_flowmq_protocol": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_protocol.c"]
+      },
+      "private": {
+        "deps": ["flowmq_protocol", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/protocol"]
+      },
+      "test": {
+        "labels": ["fmq-release", "flowmq-protocol"]
+      }
+    },
+    "test_flowmq_esb": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_esb.c"]
+      },
+      "private": {
+        "deps": ["flowmq_protocol", "saltsbase_tinytest"]
+      },
+      "test": {
+        "labels": ["fmq-release", "flowmq-protocol", "flowmq-esb"]
+      }
+    },
+    "test_flowmq_stream_decoder": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_stream_decoder.c"]
+      },
+      "private": {
+        "deps": ["flowmq_protocol", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/protocol/stream"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-protocol"]
+      }
+    },
+    "test_flowmq_owned_stream": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_flowmq_owned_stream.c"]
+      },
+      "private": {
+        "deps": ["flowmq_protocol", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/protocol", "../../src/protocol/stream"]
+      },
+      "test": {
+        "labels": ["flowmq", "flowmq-protocol"]
+      }
+    }
+  }
+}

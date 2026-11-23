@@ -1,0 +1,152 @@
+{
+  "include": ["performance.json"],
+  "targets": {
+    "bench_flowmq_owner_mailbox": {
+      "kind": "executable",
+      "sources": {
+        "files": ["runtime/bench_flowmq_owner_mailbox.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest", "saltsbase_core", "cmeta_cmeta", "salts_cnet"],
+        "libs": ["psapi"],
+        "includeDirs": ["../src/runtime"]
+      },
+      "testOnly": true
+    },
+    "bench_flowmq_socket_owners": {
+      "kind": "executable",
+      "sources": {
+        "files": ["runtime/bench_flowmq_socket_owners.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "libs": ["psapi"],
+        "includeDirs": ["../tests/runtime", "../src/runtime"]
+      },
+      "testOnly": true
+    },
+    "bench_flowmq_wake": {
+      "kind": "executable",
+      "sources": {
+        "files": ["runtime/bench_flowmq_wake.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "libs": ["psapi"]
+      },
+      "testOnly": true
+    },
+    "bench_flowmq_socket": {
+      "kind": "executable",
+      "sources": {
+        "files": ["runtime/bench_flowmq_socket.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "libs": ["psapi"],
+        "includeDirs": ["../tests/runtime"]
+      },
+      "testOnly": true
+    },
+    "test_flowmq_owner_mailbox": {
+      "kind": "header_only",
+      "runtimeDeps": ["bench_flowmq_owner_mailbox"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 120,
+        "program": "${artifact:bench_flowmq_owner_mailbox}",
+        "args": ["--filter", "mailbox correctness:"]
+      }
+    },
+    "test_flowmq_lane_direct": {
+      "kind": "header_only",
+      "runtimeDeps": ["bench_flowmq_owner_mailbox"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 120,
+        "program": "${artifact:bench_flowmq_owner_mailbox}",
+        "args": ["--filter", "lane direct correctness:"]
+      }
+    },
+    "test_flowmq_lane_token": {
+      "kind": "header_only",
+      "runtimeDeps": ["bench_flowmq_owner_mailbox"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 120,
+        "program": "${artifact:bench_flowmq_owner_mailbox}",
+        "args": ["--filter", "token correctness:"]
+      }
+    },
+    "test_flowmq_lane_sg_sweep": {
+      "kind": "header_only",
+      "runtimeDeps": ["bench_flowmq_owner_mailbox"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 120,
+        "program": "${artifact:bench_flowmq_owner_mailbox}",
+        "args": ["--filter", "SG sweep correctness:"]
+      }
+    },
+    "test_flowmq_paced_lanes": {
+      "kind": "header_only",
+      "runtimeDeps": ["bench_flowmq_socket_owners"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 120,
+        "program": "${artifact:bench_flowmq_socket_owners}",
+        "args": ["--filter", "correctness: paced shared lanes"]
+      }
+    },
+    "test_flowmq_shared_lanes": {
+      "kind": "header_only",
+      "runtimeDeps": ["bench_flowmq_socket_owners"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 120,
+        "program": "${artifact:bench_flowmq_socket_owners}",
+        "args": ["--filter", "correctness: shared owner lanes"]
+      }
+    },
+    "test_flowmq_socket_owners": {
+      "kind": "header_only",
+      "runtimeDeps": ["bench_flowmq_socket_owners"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 120,
+        "program": "${artifact:bench_flowmq_socket_owners}",
+        "args": ["--filter", "correctness:"]
+      }
+    },
+    "test_flowmq_wake": {
+      "kind": "header_only",
+      "runtimeDeps": ["bench_flowmq_wake"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 120,
+        "program": "${artifact:bench_flowmq_wake}",
+        "args": ["--filter", "wake correctness:"]
+      }
+    },
+    "test_flowmq_wait_policy": {
+      "kind": "header_only",
+      "runtimeDeps": ["bench_flowmq_socket"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 120,
+        "program": "${artifact:bench_flowmq_socket}",
+        "args": ["--filter", "wait-policy correctness:"]
+      }
+    },
+    "test_flowmq_owned_rx_evidence": {
+      "kind": "header_only",
+      "runtimeDeps": ["bench_flowmq_socket"],
+      "test": {
+        "labels": ["flowmq", "flowmq-transport"],
+        "timeout": 30,
+        "program": "${artifact:bench_flowmq_socket}",
+        "args": ["--filter", "receive evidence:"]
+      }
+    }
+  }
+}

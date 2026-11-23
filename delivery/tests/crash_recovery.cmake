@@ -1,3 +1,8 @@
+set(NODE "${CMAKE_ARGV4}")
+if(NOT CMAKE_ARGC EQUAL 5 OR NOT CMAKE_ARGV3 STREQUAL "--" OR NODE STREQUAL "")
+  message(FATAL_ERROR "Usage: cmake -P crash_recovery.cmake -- <crash-node>")
+endif()
+
 string(RANDOM LENGTH 24 ALPHABET 0123456789abcdef run_id)
 set(outbox "${CMAKE_CURRENT_BINARY_DIR}/outbox-${run_id}.db")
 set(inbox "${CMAKE_CURRENT_BINARY_DIR}/inbox-${run_id}.db")

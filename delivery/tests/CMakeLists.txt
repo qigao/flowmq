@@ -22,7 +22,7 @@ if(APPLE)
     "$<TARGET_FILE_DIR:Salts::DataBind>")
 endif()
 add_test(NAME test_flowmq_delivery_crash COMMAND ${CMAKE_COMMAND}
-  "-DNODE=$<TARGET_FILE:flowmq_delivery_crash_node>" -P "${CMAKE_CURRENT_SOURCE_DIR}/crash_recovery.cmake")
+  -P "${CMAKE_CURRENT_SOURCE_DIR}/crash_recovery.cmake" -- "$<TARGET_FILE:flowmq_delivery_crash_node>")
 set_tests_properties(test_flowmq_delivery test_flowmq_delivery_crash PROPERTIES
   LABELS "flowmq;flowmq-delivery"
   ENVIRONMENT "ORM_SQLITE_PLUGIN=${delivery_sqlite_driver}"

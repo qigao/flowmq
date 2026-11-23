@@ -1,0 +1,12 @@
+{
+  "name": "flowmq_mdp",
+  "kind": "static",
+  "sources": {
+    "files": ["src/broker.c", "src/client.c", "src/codec.c", "src/fanout.c", "src/worker.c"]
+  },
+  "public": {
+    "includeDirs": ["include"],
+    "deps": ["flowmq", "saltsbase_core"]
+  },
+  "include": ["tests/module.json"]
+}
