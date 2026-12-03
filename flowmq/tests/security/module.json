@@ -5,7 +5,7 @@
     "files": ["test_flowmq_tls_identity_map.c"]
   },
   "private": {
-    "deps": ["flowmq_core", "saltsbase_tinytest"]
+    "deps": ["flowmq_core", "tinytest"]
   },
   "test": {
     "labels": ["flowmq", "flowmq-core"]

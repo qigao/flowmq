@@ -7,7 +7,7 @@
       },
       "public": {
         "includeDirs": ["$builddir/generated/databind/channel"],
-        "deps": ["salts_databind", "flowmq"]
+        "deps": ["data_bind", "flowmq"]
       },
       "testOnly": true,
       "preTasks": [
@@ -17,11 +17,11 @@
           "inputs": [
             "channel.schema",
             "channel_config.json",
-            "${envPath:SALTS_UTILS_ROOT}/bin/salts-idlc${host:exe}",
-            "${envPath:SALTS_BASE_ROOT}/bin/libsalts.dll",
-            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_guest_adapter.mustache",
-            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_structs.mustache",
-            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_typed_source.mustache"
+            "${envPath:SALTS_UTILS_HOST_ROOT}/bin/salts-idlc${host:exe}",
+            "${envPath:FLOWMQ_IDLC_RUNTIME}",
+            "${envPath:SALTS_UTILS_HOST_ROOT}/bin/templates/c/c_guest_adapter.mustache",
+            "${envPath:SALTS_UTILS_HOST_ROOT}/bin/templates/c/c_structs.mustache",
+            "${envPath:SALTS_UTILS_HOST_ROOT}/bin/templates/c/c_typed_source.mustache"
           ],
           "outputs": [
             "$builddir/generated/databind/channel/flowmq_contract_channel_native.h",
@@ -54,7 +54,7 @@
       },
       "public": {
         "includeDirs": ["$builddir/generated/databind/service"],
-        "deps": ["salts_databind", "flowmq"]
+        "deps": ["data_bind", "flowmq"]
       },
       "testOnly": true,
       "preTasks": [
@@ -64,11 +64,11 @@
           "inputs": [
             "service.schema",
             "service_config.json",
-            "${envPath:SALTS_UTILS_ROOT}/bin/salts-idlc${host:exe}",
-            "${envPath:SALTS_BASE_ROOT}/bin/libsalts.dll",
-            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_guest_adapter.mustache",
-            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_structs.mustache",
-            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_typed_source.mustache"
+            "${envPath:SALTS_UTILS_HOST_ROOT}/bin/salts-idlc${host:exe}",
+            "${envPath:FLOWMQ_IDLC_RUNTIME}",
+            "${envPath:SALTS_UTILS_HOST_ROOT}/bin/templates/c/c_guest_adapter.mustache",
+            "${envPath:SALTS_UTILS_HOST_ROOT}/bin/templates/c/c_structs.mustache",
+            "${envPath:SALTS_UTILS_HOST_ROOT}/bin/templates/c/c_typed_source.mustache"
           ],
           "outputs": [
             "$builddir/generated/databind/service/flowmq_contract_service_native.h",
@@ -102,10 +102,10 @@
       "private": {
         "deps": [
           "flowmq",
-          "salts_databind",
+          "data_bind",
           "flowmq_databind_channel_fixture_native",
           "flowmq_databind_service_fixture_native",
-          "saltsbase_tinytest"
+          "tinytest"
         ]
       },
       "test": {

@@ -3,7 +3,6 @@
   "targets": {
     "flowmq": {
       "kind": "shared",
-      "outputPrefix": "",
       "sources": {
         "files": [
           "src/protocol/flowmq_esb.c",
@@ -31,24 +30,16 @@
       },
       "public": {
         "includeDirs": ["include", "$builddir/generated/media_provider"],
-        "deps": ["saltsbase_core", "salts_databind"]
+        "deps": ["salts", "data_bind"]
       },
       "private": {
-        "includeDirs": [
-          "src/protocol",
-          "src/protocol/stream",
-          "src/core/pattern",
-          "src/core/session",
-          "src/transport/cnet",
-          "src/runtime"
-        ],
-        "deps": ["cmeta_cstl", "cmeta_cmeta", "salts_cnet", "saltsbase_native_io", "vcpkg_llhttp", "vcpkg_gmssl"]
+        "includeDirs": ["src/protocol", "src/protocol/stream", "src/core/pattern", "src/core/session", "src/transport/cnet", "src/runtime"],
+        "deps": ["cmeta_cstl", "cmeta_cmeta", "cnet", "native_io", "vcpkg_llhttp", "vcpkg_gmssl"]
       },
       "variants": [
         {
           "when": {
-            "os": "windows",
-            "driver": "llvm-mingw"
+            "os": "windows"
           },
           "public": {
             "defines": {
@@ -60,6 +51,14 @@
               "FLOWMQ_API": "__declspec(dllexport)"
             }
           }
+        },
+        {
+          "when": {
+            "os": "android"
+          },
+          "private": {
+            "linkFlags": ["-Wl,-z,max-page-size=16384,-z,common-page-size=16384"]
+          }
         }
       ],
       "preTasks": [
@@ -68,11 +67,11 @@
           "tool": "salts-idlc",
           "inputs": [
             "extensions/media_provider/schema/flowmq_media_provider_v1.schema",
-            "${envPath:SALTS_UTILS_ROOT}/bin/salts-idlc${host:exe}",
-            "${envPath:SALTS_BASE_ROOT}/bin/libsalts.dll",
-            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_guest_adapter.mustache",
-            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_structs.mustache",
-            "${envPath:SALTS_UTILS_ROOT}/bin/templates/c/c_typed_source.mustache"
+            "${envPath:SALTS_UTILS_HOST_ROOT}/bin/salts-idlc${host:exe}",
+            "${envPath:FLOWMQ_IDLC_RUNTIME}",
+            "${envPath:SALTS_UTILS_HOST_ROOT}/bin/templates/c/c_guest_adapter.mustache",
+            "${envPath:SALTS_UTILS_HOST_ROOT}/bin/templates/c/c_structs.mustache",
+            "${envPath:SALTS_UTILS_HOST_ROOT}/bin/templates/c/c_typed_source.mustache"
           ],
           "outputs": ["$builddir/generated/media_provider/flowmq_media_provider_v1.h"],
           "args": [
@@ -83,8 +82,101 @@
             "--output",
             "$builddir/generated/media_provider/flowmq_media_provider_v1.h"
           ]
+        },
+        {
+          "name": "sdk_dependency_versions",
+          "tool": "python",
+          "inputs": ["../scripts/sdk_dependency_versions.py"],
+          "args": [
+            "$root/scripts/sdk_dependency_versions.py",
+            "$builddir/generated/sdk/FlowMQDependencies.cmake",
+            "${env:SALTS_BASE_VERSION}",
+            "${env:CMETA_VERSION}",
+            "${env:SALTS_UTILS_VERSION}",
+            "${env:SALTS_CNET_VERSION}"
+          ],
+          "outputs": ["$builddir/generated/sdk/FlowMQDependencies.cmake"]
         }
-      ]
+      ],
+      "install": {
+        "headers": [
+          {
+            "from": "include/flowmq.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_core.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_destination.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_esb.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_export.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_media_provider.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_owner.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_peer_pool.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_protocol.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_protocol_catalog.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_security.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_socket.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_tls_identity_map.h",
+            "to": "include"
+          },
+          {
+            "from": "include/flowmq_transport.h",
+            "to": "include"
+          },
+          {
+            "from": "$builddir/generated/media_provider/flowmq_media_provider_v1.h",
+            "to": "include"
+          },
+          {
+            "from": "../slates/sdk/*.cmake",
+            "to": "lib/cmake/FlowMQ"
+          },
+          {
+            "from": "$builddir/generated/sdk/FlowMQDependencies.cmake",
+            "to": "lib/cmake/FlowMQ"
+          }
+        ],
+        "assets": [
+          {
+            "from": "extensions/media_provider/schema/flowmq_media_provider_v1.schema",
+            "to": "share/flowmq/schema"
+          }
+        ],
+        "packageDeps": true
+      }
     },
     "flowmq_protocol": {
       "kind": "static",
@@ -99,7 +191,7 @@
       },
       "public": {
         "includeDirs": ["include"],
-        "deps": ["saltsbase_core"]
+        "deps": ["salts"]
       },
       "private": {
         "includeDirs": ["src/protocol", "src/protocol/stream"],
@@ -120,7 +212,7 @@
       },
       "public": {
         "includeDirs": ["include"],
-        "deps": ["flowmq_protocol", "saltsbase_core"]
+        "deps": ["flowmq_protocol", "salts"]
       },
       "private": {
         "includeDirs": ["src/core/pattern", "src/core/session"],
@@ -144,18 +236,11 @@
       },
       "public": {
         "includeDirs": ["include"],
-        "deps": ["flowmq_core", "saltsbase_core"]
+        "deps": ["flowmq_core", "salts"]
       },
       "private": {
-        "includeDirs": [
-          "src/transport/cnet",
-          "src/runtime",
-          "src/core/pattern",
-          "src/core/session",
-          "src/protocol",
-          "src/protocol/stream"
-        ],
-        "deps": ["cmeta_cmeta", "salts_cnet", "saltsbase_native_io", "vcpkg_llhttp", "vcpkg_gmssl"]
+        "includeDirs": ["src/transport/cnet", "src/runtime", "src/core/pattern", "src/core/session", "src/protocol", "src/protocol/stream"],
+        "deps": ["cmeta_cmeta", "cnet", "native_io", "vcpkg_llhttp", "vcpkg_gmssl"]
       }
     },
     "flowmq_transport_test": {
@@ -175,18 +260,11 @@
       },
       "public": {
         "includeDirs": ["include"],
-        "deps": ["flowmq_core", "saltsbase_core"]
+        "deps": ["flowmq_core", "salts"]
       },
       "private": {
-        "includeDirs": [
-          "src/transport/cnet",
-          "src/runtime",
-          "src/core/pattern",
-          "src/core/session",
-          "src/protocol",
-          "src/protocol/stream"
-        ],
-        "deps": ["cmeta_cmeta", "salts_cnet", "saltsbase_native_io", "vcpkg_llhttp", "vcpkg_gmssl"],
+        "includeDirs": ["src/transport/cnet", "src/runtime", "src/core/pattern", "src/core/session", "src/protocol", "src/protocol/stream"],
+        "deps": ["cmeta_cmeta", "cnet", "native_io", "vcpkg_llhttp", "vcpkg_gmssl"],
         "defines": {
           "FLOWMQ_PACKET_TEST": "1"
         }

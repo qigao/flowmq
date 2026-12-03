@@ -1,0 +1,16 @@
+{
+  "name": "test_flowmq_cflow_qualification",
+  "kind": "executable",
+  "when": {
+    "config": "qualification"
+  },
+  "sources": {
+    "files": ["test_flowmq_cflow_qualification.c"]
+  },
+  "private": {
+    "deps": ["cmeta_cflow", "tinytest"]
+  },
+  "test": {
+    "labels": ["qualification"]
+  }
+}

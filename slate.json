@@ -1,10 +1,48 @@
 {
   "include": ["slates/Platforms.json", "slates/Tools.json"],
   "env": [
-    "LLVM_MINGW_ROOT", "VCPKG_INSTALLED_DIR", "SALTS_BASE_ROOT", "CMETA_ROOT",
-    "SALTS_UTILS_ROOT", "SALTS_CNET_ROOT", "TURBODB_ROOT"
+    "LLVM_MINGW_ROOT",
+    "VCPKG_INSTALLED_DIR",
+    "SALTS_BASE_ROOT",
+    "CMETA_ROOT",
+    "SALTS_UTILS_ROOT",
+    "SALTS_CNET_ROOT",
+    "TURBODB_ROOT",
+    "ANDROID_NDK_TOOLCHAIN_DIR",
+    "SALTS_BASE_HOST_ROOT",
+    "SALTS_UTILS_HOST_ROOT",
+    "FLOWMQ_SQLITE_DRIVER",
+    "VSDEVCMD_BAT",
+    "CMETA_HOST_ROOT",
+    "SALTS_BASE_VERSION",
+    "CMETA_VERSION",
+    "SALTS_UTILS_VERSION",
+    "SALTS_CNET_VERSION",
+    "FLOWMQ_IDLC_RUNTIME"
   ],
   "defaultPreset": "release",
+  "libraries": [
+    "${envPath:SALTS_BASE_ROOT}/share/slate/asn1/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/cserde/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/csv_parser/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/cyaml_json_adapter/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/datetime_parser/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/json_cserde_adapter/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/json_parser/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/native_io/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/salts/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/salts_parser_regex/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/simd/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/tinytest/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/uri_parser/pkg.json",
+    "${envPath:SALTS_BASE_ROOT}/share/slate/xml_parser/pkg.json",
+    "${envPath:CMETA_ROOT}/share/slate/cmeta_cflow/pkg.json",
+    "${envPath:CMETA_ROOT}/share/slate/cmeta_cmeta/pkg.json",
+    "${envPath:CMETA_ROOT}/share/slate/cmeta_cstl/pkg.json",
+    "${envPath:SALTS_UTILS_ROOT}/share/slate/data_bind/pkg.json",
+    "${envPath:SALTS_CNET_ROOT}/share/slate/cnet/pkg.json",
+    "${envPath:TURBODB_ROOT}/share/slate/turbo_orm/pkg.json"
+  ],
   "modules": ["third_party", "flowmq", "delivery", "mdp", "rpc", "examples"],
   "presets": {
     "base": {
@@ -47,6 +85,45 @@
       "config": "benchmark",
       "buildDir": "build/slate-benchmark",
       "tests": true
+    },
+    "zmq": {
+      "inherits": "benchmark",
+      "config": "zmq",
+      "buildDir": "build/slate-zmq"
+    },
+    "asan-ubsan": {
+      "inherits": "debug-tests",
+      "buildDir": "build/slate-asan-ubsan",
+      "options": {
+        "sanitizers": "address,undefined"
+      }
+    },
+    "qualification": {
+      "inherits": "tests",
+      "config": "qualification",
+      "buildDir": "build/slate-qualification"
+    },
+    "msvc-release": {
+      "inherits": "release",
+      "toolchain": "msvc-x64",
+      "buildDir": "build/slate-msvc-release",
+      "options": {
+        "cFlags": ["/experimental:c11atomics"]
+      },
+      "vsDevCmd": "${envPath:VSDEVCMD_BAT}"
+    },
+    "tsan": {
+      "inherits": "debug-tests",
+      "buildDir": "build/slate-tsan",
+      "options": {
+        "sanitizers": "thread"
+      }
+    },
+    "msvc-tests": {
+      "inherits": "msvc-release",
+      "buildDir": "build/slate-msvc-tests",
+      "tests": true
     }
-  }
+  },
+  "version": "1.5.0"
 }

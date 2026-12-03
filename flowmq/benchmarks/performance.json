@@ -17,7 +17,7 @@
       },
       "public": {
         "includeDirs": ["../include"],
-        "deps": ["flowmq_core", "saltsbase_core"]
+        "deps": ["flowmq_core", "salts"]
       },
       "private": {
         "includeDirs": [
@@ -28,7 +28,7 @@
           "../src/protocol",
           "../src/protocol/stream"
         ],
-        "deps": ["cmeta_cmeta", "salts_cnet", "saltsbase_native_io", "vcpkg_llhttp", "vcpkg_gmssl"],
+        "deps": ["cmeta_cmeta", "cnet", "native_io", "vcpkg_llhttp", "vcpkg_gmssl"],
         "defines": {
           "FLOWMQ_BATCH_PROBE": "1"
         }
@@ -36,7 +36,7 @@
       "testOnly": true,
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       }
     },
     "flowmq_transport_batch_profile": {
@@ -56,7 +56,7 @@
       },
       "public": {
         "includeDirs": ["../include"],
-        "deps": ["flowmq_core", "saltsbase_core"]
+        "deps": ["flowmq_core", "salts"]
       },
       "private": {
         "includeDirs": [
@@ -67,7 +67,7 @@
           "../src/protocol",
           "../src/protocol/stream"
         ],
-        "deps": ["cmeta_cmeta", "salts_cnet", "saltsbase_native_io", "vcpkg_llhttp", "vcpkg_gmssl"],
+        "deps": ["cmeta_cmeta", "cnet", "native_io", "vcpkg_llhttp", "vcpkg_gmssl"],
         "defines": {
           "FLOWMQ_BATCH_PROBE": "1",
           "FLOWMQ_BATCH_PHASE_TIMING": "1"
@@ -76,7 +76,7 @@
       "testOnly": true,
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       }
     },
     "bench_flowmq_protocol": {
@@ -85,13 +85,13 @@
         "files": ["protocol/bench_flowmq_protocol.c"]
       },
       "private": {
-        "deps": ["flowmq_protocol", "saltsbase_tinytest"],
+        "deps": ["flowmq_protocol", "tinytest"],
         "includeDirs": ["../src/protocol"]
       },
       "testOnly": true,
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       }
     },
     "bench_flowmq_retained_fanout": {
@@ -105,7 +105,11 @@
       "testOnly": true,
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
+      },
+      "test": {
+        "labels": ["flowmq", "benchmark"],
+        "timeout": 1200
       }
     },
     "bench_flowmq_dispatch_policy": {
@@ -114,13 +118,13 @@
         "files": ["runtime/bench_flowmq_dispatch_policy.c"]
       },
       "private": {
-        "deps": ["flowmq_core", "saltsbase_tinytest"],
+        "deps": ["flowmq_core", "tinytest"],
         "includeDirs": ["../src/core/pattern"]
       },
       "testOnly": true,
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       }
     },
     "bench_flowmq_pattern_dispatch": {
@@ -129,12 +133,12 @@
         "files": ["runtime/bench_flowmq_pattern_dispatch.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"]
+        "deps": ["flowmq_transport_test", "tinytest"]
       },
       "testOnly": true,
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       }
     },
     "bench_flowmq_pattern_shared_listener": {
@@ -143,7 +147,7 @@
         "files": ["runtime/bench_flowmq_pattern_dispatch.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../src/runtime"],
         "defines": {
           "FLOWMQ_BENCH_SHARED_LISTENER": "1"
@@ -152,7 +156,7 @@
       "testOnly": true,
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       }
     },
     "bench_flowmq_pattern_probe": {
@@ -161,7 +165,7 @@
         "files": ["runtime/bench_flowmq_pattern_dispatch.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_batch_probe", "salts_cnet", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_batch_probe", "cnet", "tinytest"],
         "includeDirs": ["../src/runtime"],
         "defines": {
           "FLOWMQ_BATCH_PROBE": "1"
@@ -170,7 +174,7 @@
       "testOnly": true,
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       }
     },
     "bench_flowmq_pattern_profile": {
@@ -179,7 +183,7 @@
         "files": ["runtime/bench_flowmq_pattern_dispatch.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_batch_profile", "salts_cnet", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_batch_profile", "cnet", "tinytest"],
         "includeDirs": ["../src/runtime"],
         "defines": {
           "FLOWMQ_BATCH_PROBE": "1"
@@ -188,14 +192,14 @@
       "testOnly": true,
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       }
     },
     "bench_flowmq_owner_mailbox_case": {
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_owner_mailbox"],
       "test": {
@@ -210,7 +214,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_owner_mailbox"],
       "test": {
@@ -225,7 +229,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_owner_mailbox"],
       "test": {
@@ -240,7 +244,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_owner_mailbox"],
       "test": {
@@ -255,7 +259,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket_owners"],
       "test": {
@@ -270,7 +274,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket_owners"],
       "test": {
@@ -285,7 +289,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket_owners"],
       "test": {
@@ -300,7 +304,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_wake"],
       "test": {
@@ -315,7 +319,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket"],
       "test": {
@@ -330,7 +334,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket"],
       "test": {
@@ -346,7 +350,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_pattern_dispatch"],
       "test": {
@@ -361,7 +365,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_pattern_shared_listener"],
       "test": {
@@ -376,7 +380,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_pattern_probe"],
       "test": {
@@ -391,7 +395,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_pattern_profile"],
       "test": {
@@ -406,7 +410,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_pattern_probe"],
       "test": {
@@ -421,7 +425,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket_owners"],
       "test": {
@@ -436,7 +440,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket_owners"],
       "test": {
@@ -451,7 +455,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket_owners"],
       "test": {
@@ -466,7 +470,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket_owners"],
       "test": {
@@ -481,7 +485,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket_owners"],
       "test": {
@@ -496,7 +500,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket_owners"],
       "test": {
@@ -511,7 +515,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket_owners"],
       "test": {
@@ -526,7 +530,7 @@
       "kind": "header_only",
       "when": {
         "native": true,
-        "config": "benchmark"
+        "config": ["benchmark", "zmq"]
       },
       "runtimeDeps": ["bench_flowmq_socket_owners"],
       "test": {
@@ -535,6 +539,76 @@
         "labels": ["flowmq", "benchmark"],
         "timeout": 600,
         "args": ["--filter", "scaling: tls 65536-byte"]
+      }
+    },
+    "bench_flowmq_owner_parallel": {
+      "kind": "executable",
+      "sources": {
+        "files": ["runtime/bench_flowmq_owner_parallel.c"]
+      },
+      "when": {
+        "os": "linux",
+        "config": ["benchmark", "zmq"]
+      },
+      "private": {
+        "deps": ["flowmq_transport"],
+        "libs": ["pthread"]
+      },
+      "testOnly": true,
+      "test": {
+        "labels": ["flowmq", "benchmark"],
+        "timeout": 1200
+      }
+    },
+    "bench_flowmq_owner_shared_wait": {
+      "kind": "executable",
+      "sources": {
+        "files": ["runtime/bench_flowmq_owner_shared_wait.c"]
+      },
+      "when": {
+        "os": "linux",
+        "config": ["benchmark", "zmq"]
+      },
+      "private": {
+        "deps": ["flowmq_transport"],
+        "libs": ["pthread"]
+      },
+      "testOnly": true,
+      "test": {
+        "labels": ["flowmq", "benchmark"],
+        "timeout": 1200
+      }
+    },
+    "bench_flowmq_reuse_port_multicore": {
+      "kind": "executable",
+      "sources": {
+        "files": ["runtime/bench_flowmq_reuse_port_multicore.c"]
+      },
+      "when": {
+        "os": "linux",
+        "config": ["benchmark", "zmq"]
+      },
+      "private": {
+        "deps": ["flowmq_transport"],
+        "libs": ["pthread"]
+      },
+      "testOnly": true,
+      "test": {
+        "labels": ["flowmq", "benchmark"],
+        "timeout": 1200
+      }
+    },
+    "bench_flowmq_socket_full": {
+      "kind": "header_only",
+      "runtimeDeps": ["bench_flowmq_socket"],
+      "when": {
+        "native": true,
+        "config": ["benchmark", "zmq"]
+      },
+      "test": {
+        "labels": ["flowmq", "benchmark"],
+        "program": "${artifact:bench_flowmq_socket}",
+        "timeout": 1200
       }
     }
   }

@@ -5,7 +5,7 @@
     "files": ["test_flowmq_media_provider_schema.c"]
   },
   "private": {
-    "deps": ["flowmq", "saltsbase_tinytest"]
+    "deps": ["flowmq", "tinytest"]
   },
   "test": {
     "labels": ["flowmq", "flowmq-application"]

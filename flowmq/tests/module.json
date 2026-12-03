@@ -6,6 +6,7 @@
     "transport/module.json",
     "runtime/module.json",
     "media_provider/module.json",
-    "databind/module.json"
+    "databind/module.json",
+    "qualification/module.json"
   ]
 }

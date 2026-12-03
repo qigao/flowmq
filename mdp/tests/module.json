@@ -6,7 +6,7 @@
         "files": ["test_mdp.c"]
       },
       "private": {
-        "deps": ["flowmq_mdp", "saltsbase_tinytest"]
+        "deps": ["flowmq_mdp", "tinytest"]
       },
       "test": {
         "labels": ["flowmq", "flowmq-mdp"],
@@ -19,7 +19,7 @@
         "files": ["test_fanout.c"]
       },
       "private": {
-        "deps": ["flowmq_mdp", "saltsbase_tinytest"]
+        "deps": ["flowmq_mdp", "tinytest"]
       },
       "test": {
         "labels": ["flowmq", "flowmq-mdp"],

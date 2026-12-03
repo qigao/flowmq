@@ -1,5 +1,5 @@
 {
-  "include": ["performance.json"],
+  "include": ["performance.json", "zmq.json"],
   "targets": {
     "bench_flowmq_owner_mailbox": {
       "kind": "executable",
@@ -7,11 +7,31 @@
         "files": ["runtime/bench_flowmq_owner_mailbox.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest", "saltsbase_core", "cmeta_cmeta", "salts_cnet"],
-        "libs": ["psapi"],
+        "deps": ["flowmq_transport_test", "tinytest", "salts", "cmeta_cmeta", "cnet"],
         "includeDirs": ["../src/runtime"]
       },
-      "testOnly": true
+      "testOnly": true,
+      "variants": [
+        {
+          "when": {
+            "os": "windows"
+          },
+          "private": {
+            "libs": ["psapi"]
+          }
+        },
+        {
+          "when": {
+            "config": "zmq"
+          },
+          "private": {
+            "deps": ["vcpkg_zmq"],
+            "defines": {
+              "FLOWMQ_BENCH_WITH_ZMQ": "1"
+            }
+          }
+        }
+      ]
     },
     "bench_flowmq_socket_owners": {
       "kind": "executable",
@@ -19,11 +39,31 @@
         "files": ["runtime/bench_flowmq_socket_owners.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
-        "libs": ["psapi"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../tests/runtime", "../src/runtime"]
       },
-      "testOnly": true
+      "testOnly": true,
+      "variants": [
+        {
+          "when": {
+            "os": "windows"
+          },
+          "private": {
+            "libs": ["psapi"]
+          }
+        },
+        {
+          "when": {
+            "config": "zmq"
+          },
+          "private": {
+            "deps": ["vcpkg_zmq"],
+            "defines": {
+              "FLOWMQ_BENCH_WITH_ZMQ": "1"
+            }
+          }
+        }
+      ]
     },
     "bench_flowmq_wake": {
       "kind": "executable",
@@ -31,10 +71,19 @@
         "files": ["runtime/bench_flowmq_wake.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
-        "libs": ["psapi"]
+        "deps": ["flowmq_transport_test", "tinytest"]
       },
-      "testOnly": true
+      "testOnly": true,
+      "variants": [
+        {
+          "when": {
+            "os": "windows"
+          },
+          "private": {
+            "libs": ["psapi"]
+          }
+        }
+      ]
     },
     "bench_flowmq_socket": {
       "kind": "executable",
@@ -42,11 +91,31 @@
         "files": ["runtime/bench_flowmq_socket.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
-        "libs": ["psapi"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../tests/runtime"]
       },
-      "testOnly": true
+      "testOnly": true,
+      "variants": [
+        {
+          "when": {
+            "os": "windows"
+          },
+          "private": {
+            "libs": ["psapi"]
+          }
+        },
+        {
+          "when": {
+            "config": "zmq"
+          },
+          "private": {
+            "deps": ["vcpkg_zmq"],
+            "defines": {
+              "FLOWMQ_BENCH_WITH_ZMQ": "1"
+            }
+          }
+        }
+      ]
     },
     "test_flowmq_owner_mailbox": {
       "kind": "header_only",

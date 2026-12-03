@@ -1,0 +1,397 @@
+{
+  "targets": {
+    "vcpkg_zmq": {
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "provider": {
+        "root": "$vcpkg",
+        "port": "zeromq",
+        "pc": "libzmq"
+      }
+    },
+    "bench_flowmq_batch": {
+      "kind": "executable",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "sources": {
+        "files": ["runtime/bench_flowmq_batch.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport", "vcpkg_zmq", "tinytest"],
+        "includeDirs": ["../src/runtime"]
+      },
+      "variants": [
+        {
+          "when": {
+            "os": "windows"
+          },
+          "private": {
+            "libs": ["psapi"]
+          }
+        }
+      ]
+    },
+    "bench_flowmq_batch_probe": {
+      "kind": "executable",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "sources": {
+        "files": ["runtime/bench_flowmq_batch.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_batch_probe", "vcpkg_zmq", "tinytest", "cnet"],
+        "includeDirs": ["../src/runtime"],
+        "defines": {
+          "FLOWMQ_BATCH_PROBE": "1"
+        }
+      },
+      "variants": [
+        {
+          "when": {
+            "os": "windows"
+          },
+          "private": {
+            "libs": ["psapi"]
+          }
+        }
+      ]
+    },
+    "bench_flowmq_batch_profile": {
+      "kind": "executable",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "sources": {
+        "files": ["runtime/bench_flowmq_batch.c"]
+      },
+      "private": {
+        "deps": ["flowmq_transport_batch_profile", "vcpkg_zmq", "tinytest", "cnet"],
+        "includeDirs": ["../src/runtime"],
+        "defines": {
+          "FLOWMQ_BATCH_PROBE": "1",
+          "FLOWMQ_BATCH_PHASE_TIMING": "1"
+        }
+      },
+      "variants": [
+        {
+          "when": {
+            "os": "windows"
+          },
+          "private": {
+            "libs": ["psapi"]
+          }
+        }
+      ]
+    },
+    "bench_flowmq_pattern_zmq": {
+      "kind": "executable",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "sources": {
+        "files": ["runtime/bench_flowmq_pattern_zmq.c"]
+      },
+      "private": {
+        "deps": ["vcpkg_zmq", "salts", "tinytest"]
+      }
+    },
+    "test_flowmq_mailbox_zmq_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_owner_mailbox"],
+      "test": {
+        "name": "test_flowmq_mailbox_zmq",
+        "program": "${artifact:bench_flowmq_owner_mailbox}",
+        "args": ["--filter", "mailbox ZMQ correctness:"],
+        "timeout": 120,
+        "labels": ["flowmq", "flowmq-transport"]
+      }
+    },
+    "bench_flowmq_mailbox_zmq_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_owner_mailbox"],
+      "test": {
+        "name": "bench_flowmq_mailbox_zmq",
+        "program": "${artifact:bench_flowmq_owner_mailbox}",
+        "args": ["--filter", "mailbox ZMQ comparison:"],
+        "timeout": 600,
+        "labels": ["flowmq", "benchmark"]
+      }
+    },
+    "bench_flowmq_mailbox_zmq_progress_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_owner_mailbox"],
+      "test": {
+        "name": "bench_flowmq_mailbox_zmq_progress",
+        "program": "${artifact:bench_flowmq_owner_mailbox}",
+        "args": ["--filter", "mailbox ZMQ progress:"],
+        "timeout": 600,
+        "labels": ["flowmq", "benchmark"]
+      }
+    },
+    "test_flowmq_pattern_zmq_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_pattern_zmq"],
+      "test": {
+        "name": "test_flowmq_pattern_zmq",
+        "program": "${artifact:bench_flowmq_pattern_zmq}",
+        "args": ["--filter", "correctness:"],
+        "timeout": 120,
+        "labels": ["flowmq", "flowmq-transport"],
+        "environment": ["FLOWMQ_PATTERN_ZMQ_SPIN=0"]
+      }
+    },
+    "bench_flowmq_pattern_zmq_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_pattern_zmq"],
+      "test": {
+        "name": "bench_flowmq_pattern_zmq",
+        "program": "${artifact:bench_flowmq_pattern_zmq}",
+        "args": ["--filter", "performance:"],
+        "timeout": 600,
+        "labels": ["flowmq", "benchmark"],
+        "environment": ["FLOWMQ_PATTERN_ZMQ_SPIN=0"]
+      }
+    },
+    "test_flowmq_pattern_zmq_spin_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_pattern_zmq"],
+      "test": {
+        "name": "test_flowmq_pattern_zmq_spin",
+        "program": "${artifact:bench_flowmq_pattern_zmq}",
+        "args": ["--filter", "correctness:"],
+        "timeout": 120,
+        "labels": ["flowmq", "flowmq-transport"],
+        "environment": ["FLOWMQ_PATTERN_ZMQ_SPIN=1"]
+      }
+    },
+    "bench_flowmq_pattern_zmq_spin_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_pattern_zmq"],
+      "test": {
+        "name": "bench_flowmq_pattern_zmq_spin",
+        "program": "${artifact:bench_flowmq_pattern_zmq}",
+        "args": ["--filter", "performance:"],
+        "timeout": 600,
+        "labels": ["flowmq", "benchmark"],
+        "environment": ["FLOWMQ_PATTERN_ZMQ_SPIN=1"]
+      }
+    },
+    "bench_flowmq_lane_zmq_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_socket_owners"],
+      "test": {
+        "name": "bench_flowmq_lane_zmq",
+        "program": "${artifact:bench_flowmq_socket_owners}",
+        "args": ["--filter", "lane comparison:"],
+        "timeout": 1200,
+        "labels": ["flowmq", "benchmark"]
+      }
+    },
+    "bench_flowmq_batch_sweep_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_batch"],
+      "test": {
+        "name": "bench_flowmq_batch_sweep",
+        "program": "${artifact:bench_flowmq_batch}",
+        "args": ["--filter", "performance:"],
+        "timeout": 600,
+        "labels": ["flowmq", "benchmark"]
+      }
+    },
+    "bench_flowmq_batch_diagnostic_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_batch_probe"],
+      "test": {
+        "name": "bench_flowmq_batch_diagnostic",
+        "program": "${artifact:bench_flowmq_batch_probe}",
+        "args": ["--filter", "diagnostic:"],
+        "timeout": 600,
+        "labels": ["flowmq", "benchmark"]
+      }
+    },
+    "bench_flowmq_batch_ablation_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_batch_probe"],
+      "test": {
+        "name": "bench_flowmq_batch_ablation",
+        "program": "${artifact:bench_flowmq_batch_probe}",
+        "args": ["--filter", "ablation:"],
+        "timeout": 600,
+        "labels": ["flowmq", "benchmark"]
+      }
+    },
+    "bench_flowmq_batch_phases_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_batch_profile"],
+      "test": {
+        "name": "bench_flowmq_batch_phases",
+        "program": "${artifact:bench_flowmq_batch_profile}",
+        "args": ["--filter", "diagnostic:"],
+        "timeout": 600,
+        "labels": ["flowmq", "benchmark"]
+      }
+    },
+    "bench_flowmq_batch_policy_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_batch_probe"],
+      "test": {
+        "name": "bench_flowmq_batch_policy",
+        "program": "${artifact:bench_flowmq_batch_probe}",
+        "args": ["--filter", "policy:"],
+        "timeout": 600,
+        "labels": ["flowmq", "benchmark"]
+      }
+    },
+    "bench_flowmq_progress_phases_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_batch_profile"],
+      "test": {
+        "name": "bench_flowmq_progress_phases",
+        "program": "${artifact:bench_flowmq_batch_profile}",
+        "args": ["--filter", "progress-phases:"],
+        "timeout": 600,
+        "labels": ["flowmq", "benchmark"]
+      }
+    },
+    "bench_flowmq_progress_ablation_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_batch_probe"],
+      "test": {
+        "name": "bench_flowmq_progress_ablation",
+        "program": "${artifact:bench_flowmq_batch_probe}",
+        "args": ["--filter", "progress-ablation:"],
+        "timeout": 600,
+        "labels": ["flowmq", "benchmark"]
+      }
+    },
+    "bench_flowmq_zmq_comparison_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_socket"],
+      "test": {
+        "name": "bench_flowmq_zmq_comparison",
+        "program": "${artifact:bench_flowmq_socket}",
+        "args": ["--filter", "paired TCP comparison"],
+        "timeout": 600,
+        "labels": ["flowmq", "benchmark"],
+        "environment": ["FLOWMQ_BENCH_CI=0", "FLOWMQ_BENCH_SMOKE=0"]
+      }
+    },
+    "test_bench_flowmq_batch_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_batch"],
+      "test": {
+        "name": "test_bench_flowmq_batch",
+        "program": "${artifact:bench_flowmq_batch}",
+        "args": ["--filter", "correctness:"],
+        "timeout": 120,
+        "labels": ["flowmq", "flowmq-transport"]
+      }
+    },
+    "test_bench_flowmq_batch_probe_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_batch_probe"],
+      "test": {
+        "name": "test_bench_flowmq_batch_probe",
+        "program": "${artifact:bench_flowmq_batch_probe}",
+        "args": ["--filter", "correctness:"],
+        "timeout": 120,
+        "labels": ["flowmq", "flowmq-transport"]
+      }
+    },
+    "test_bench_flowmq_batch_profile_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "config": "zmq"
+      },
+      "runtimeDeps": ["bench_flowmq_batch_profile"],
+      "test": {
+        "name": "test_bench_flowmq_batch_profile",
+        "program": "${artifact:bench_flowmq_batch_profile}",
+        "args": ["--filter", "correctness:"],
+        "timeout": 120,
+        "labels": ["flowmq", "flowmq-transport"]
+      }
+    }
+  }
+}

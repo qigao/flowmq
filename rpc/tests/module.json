@@ -6,7 +6,7 @@
         "files": ["test_rpc.c"]
       },
       "private": {
-        "deps": ["flowmq_rpc", "saltsbase_tinytest"]
+        "deps": ["flowmq_rpc", "tinytest"]
       },
       "test": {
         "labels": ["flowmq", "flowmq-rpc"],
@@ -19,7 +19,7 @@
         "files": ["test_scheduler.c"]
       },
       "private": {
-        "deps": ["flowmq_rpc", "saltsbase_tinytest"]
+        "deps": ["flowmq_rpc", "tinytest"]
       },
       "test": {
         "labels": ["flowmq", "flowmq-rpc"],

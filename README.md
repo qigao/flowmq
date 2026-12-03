@@ -17,7 +17,7 @@ provide packaged SDKs and exact dependency versions.
 - [Features](#features)
 - [Build from source](#build-from-source)
 - [Usage](#usage)
-- [CMake integration](#cmake-integration)
+- [SDK integration](#sdk-integration)
 - [Examples](#examples)
 - [Runtime model](#runtime-model)
 - [Documentation](#documentation)
@@ -60,20 +60,22 @@ provide packaged SDKs and exact dependency versions.
 
 - A C11 compiler and a C++17 compiler for the test suite. Native CI uses Clang
   on Linux and macOS, and llvm-mingw on Windows.
-- CMake 3.25+, Ninja, Python 3.12+, Git, GitHub CLI, and curl.
+- Slate 0.1.25, Ninja, Python 3.12+, Git, GitHub CLI, and curl.
 - The release-qualified SDK versions are listed in [.env.example](.env.example).
   Set the same version variables in the shell or in the repository CI settings.
 
 ### Upstream dependency versions
 
 The build consumes SaltsBase, CMeta, SaltsUtils, SaltsCNet, TurboDB ORM, and
-the vcpkg-cache native dependency bundle. Select exact release versions.
+the vcpkg-cache native dependency bundle. Select exact releases with matching
+dependency versions and archive digests. The SDK roots must provide the
+`share/slate/<name>/pkg.json` files listed under `libraries` in `slate.json`.
+Slate reads their compile, link and runtime requirements directly.
 The restore command verifies SDK digests and source qualification, and
 writes the selected roots for the parent build. For Linux x64:
 
 ```sh
-export VCPKG_CACHE_VERSION=0.1.3 SALTS_BASE_VERSION=0.1.8 CMETA_VERSION=0.1.7
-export SALTS_UTILS_VERSION=0.1.5 SALTS_CNET_VERSION=0.1.15 TURBODB_VERSION=0.1.2
+# Set the SDK and cache version variables to the selected releases first.
 export VCPKG_TARGET_TRIPLET=x64-linux
 export VCPKG_CACHE_REPOSITORY_ROOT="$PWD/build/vcpkg-cache"
 export GH_TOKEN="$(gh auth token)"
@@ -82,14 +84,13 @@ git clone --branch "v$VCPKG_CACHE_VERSION" --depth 1 \
 mkdir -p build
 export GITHUB_ENV="$PWD/build/flowmq-build.env"
 : > "$GITHUB_ENV"
-python cmake/ci/restore-release-inputs.py \
+python scripts/restore-release-inputs.py \
   --triplet "$VCPKG_TARGET_TRIPLET" --sdk-profile linux-clang-x64 --cnet-profile linux-x64
 while IFS= read -r field; do export "$field"; done < "$GITHUB_ENV"
 
-cmake --preset ci-llvm-native-release-user -DBUILD_EXAMPLES=ON
-cmake --build --preset ci-llvm-native-release-user
-ctest --preset ci-llvm-native-release-user -LE benchmark --no-tests=error --output-on-failure
-cmake --build --preset install-ci-llvm-native-release-user
+slate build --preset tests
+slate test --preset tests
+slate install --preset release --target flowmq --target flowmq_mdp --target flowmq_rpc --target flowmq_delivery --prefix stage/flowmq
 ```
 
 | Platform | SDK profile | CNet profile | Dependency triplet |
@@ -99,47 +100,30 @@ cmake --build --preset install-ci-llvm-native-release-user
 | macOS arm64 | `macos-clang-arm64` | `macos-arm64` | `arm64-osx` |
 | Android arm64 | `android-arm64` | `android-arm64` | `arm64-android` |
 
-Windows needs llvm-mingw and the installed SDK runtime DLL directories on
-`PATH`. For Android, set the NDK root and add `--host-sdk-profile
-linux-clang-x64` to select the three host generator SDKs. The
-[native SDK workflow](.github/workflows/native-sdk-release.yml) uses runtime
-CTest on Windows, Linux, and macOS and cross-builds and installs on Android.
-The release includes per-platform SDK archives and `SHA256SUMS`.
+For Windows x64, set `LLVM_MINGW_ROOT` to the compiler installation.
+Slate reads declared values from the process environment and then from `.env`.
+The restore script sets the SDK roots, host generator roots and SQLite test
+plugin path. For Android, restore with `--host-sdk-profile linux-clang-x64`,
+set `ANDROID_NDK_TOOLCHAIN_DIR` to the NDK's host prebuilt LLVM directory and
+use `--platform android-arm64 --build-dir build/android-arm64` for build and install. CI runs native tests on
+Windows, Linux and macOS. Android qualification covers compilation and linking.
 
-### Slate on Windows x64
+### Build and test presets
 
-Use Slate 0.1.14 with Ninja, CMake, and LLVM-MinGW. Restore the
-`windows-llvm-mingw-x64` SDKs and the `qigao-x64-windows-llvm-mingw` vcpkg
-bundle using the dependency workflow above. Set `LLVM_MINGW_ROOT`,
-`VCPKG_INSTALLED_DIR`, `SALTS_BASE_ROOT`, `CMETA_ROOT`, `SALTS_UTILS_ROOT`,
-`SALTS_CNET_ROOT`, and `TURBODB_ROOT` in `.env` or the process environment.
-Use the paths returned by the restore step. The process environment takes
-precedence over `.env`.
+| Preset | Purpose |
+| --- | --- |
+| `release`, `debug` | Libraries and examples |
+| `tests`, `debug-tests` | Libraries, examples and correctness tests |
+| `benchmark` | Standard benchmarks |
+| `zmq` | Benchmarks and correctness tests with libzmq comparisons |
+| `asan-ubsan` | Debug tests with address and undefined-behavior sanitizers |
+| `tsan` | Debug tests with the thread sanitizer |
+| `msvc-release`, `msvc-tests` | Windows x64 MSVC with matching MSVC SDKs |
 
-```powershell
-slate doctor --preset release
-slate build --preset release
-slate build --preset debug
-slate test --preset tests --list
-slate test --preset tests
-slate test --preset debug-tests --label flowmq-delivery
-slate test --preset benchmark --label benchmark
-```
-
-The `release` and `debug` presets build the FlowMQ libraries and examples
-under `build/slate-*`. The test presets run the existing Windows correctness
-suites, including the example tests and delivery crash recovery. The
-`benchmark` preset registers the standard Windows performance cases. Use
-the CMake presets for other platforms, optional ZeroMQ comparisons, SDK
-installation, and release packaging.
-
-### Build options
-
-| CMake option | Default | Purpose |
-| --- | --- | --- |
-| `BUILD_EXAMPLES` | `ON` | Build the programs in `examples/` |
-| `BUILD_TESTS` | `OFF` | Build and register the formal CTest suite |
-| `BUILD_ZMQ_BENCHMARK` | `OFF` | Enable comparisons with the pinned libzmq dependency |
+Use `slate doctor --preset tests` to inspect the compiler and SDK selection.
+List tests with `slate test --preset tests --list` and run owner-local suites
+with commands such as `slate test --preset tests --label flowmq-delivery`.
+Use `slate test --preset benchmark --label benchmark` for performance cases.
 
 ## Usage
 
@@ -210,15 +194,19 @@ cleanup:
 A successful send records local message acceptance. Applications can carry
 correlation IDs and delivery acknowledgements in their payload protocol.
 
-## CMake integration
+## SDK integration
 
 Install the configured build into a local prefix.
 
 ```sh
-cmake --install build/flowmq --prefix "$PWD/stage/flowmq"
+slate install --preset release --target flowmq --target flowmq_mdp --target flowmq_rpc --target flowmq_delivery --prefix "$PWD/stage/flowmq"
 ```
 
-Link the installed shared library through `FlowMQ::FlowMQ`.
+Slate consumers register the installed FlowMQ package and the upstream packages
+named by its `dependencyVersions` under `libraries`. The FlowMQ SDK exports
+`flowmq`, `flowmq_mdp`, `flowmq_rpc` and `flowmq_delivery`.
+
+CMake consumers link the installed shared library through `FlowMQ::FlowMQ`.
 
 ```cmake
 cmake_minimum_required(VERSION 3.25)
@@ -239,13 +227,13 @@ loader.
 
 | Target | Availability | Purpose |
 | --- | --- | --- |
-| `FlowMQ::FlowMQ` | Installed SDK and build tree | Complete public shared library |
-| `FlowMQ::Delivery` | Installed SDK (Delivery component) and build tree | Transactional SQLite outbox and inbox via TurboDB ORM |
-| `FlowMQ::MDP` | Installed SDK and build tree | Single-node service RPC, bounded worker slots, cancellation and request deadlines |
-| `FlowMQ::RPC` | Installed SDK and build tree | JSON-RPC 2.0 client and worker method dispatch over MDP |
-| `FlowMQ::Protocol` | Build tree | Protocol catalog and wire codecs |
-| `FlowMQ::Core` | Build tree | Pattern/session state and application core |
-| `FlowMQ::Transport` | Build tree | Socket facade and CNet transport adapters |
+| `FlowMQ::FlowMQ` | Installed SDK | Complete public shared library |
+| `FlowMQ::Delivery` | Installed SDK (Delivery component) | Transactional SQLite outbox and inbox via TurboDB ORM |
+| `FlowMQ::MDP` | Installed SDK | Single-node service RPC, bounded worker slots, cancellation and request deadlines |
+| `FlowMQ::RPC` | Installed SDK | JSON-RPC 2.0 client and worker method dispatch over MDP |
+| `flowmq_protocol` | Slate build tree | Protocol catalog and wire codecs |
+| `flowmq_core` | Slate build tree | Pattern/session state and application core |
+| `flowmq_transport` | Slate build tree | Socket facade and CNet transport adapters |
 
 ### Single-node MDP
 
@@ -261,7 +249,7 @@ configured SDK runtime environment to use a WS client and a KCP worker.
 flowmq_mdp_echo hello "ws://127.0.0.1:0/fmq" "kcp://127.0.0.1:0?conv=42"
 ```
 
-The MDP CTest label covers registration, dispatch and echo replies across all
+The MDP Slate test label covers registration, dispatch and echo replies across all
 sixteen transport pairs. The lifecycle and fault tests run over TCP.
 See the [MDP protocol and lifecycle](docs/FLOWMQ_MDP_DISTRIBUTED_DESIGN.md#51-协议范围).
 
@@ -372,7 +360,7 @@ The example links `CMeta::CFlow` and prints `quote.total = 42`.
 Run `flowmq_rpc_quote --concurrent` to exercise two concurrent requests with
 delivery arriving first. A controlled clock expires one request while it
 awaits price. The other request and a new request that reuses the released
-slot both return 42. CTest runs both variants under the `flowmq-rpc` label.
+slot both return 42. Slate runs both variants under the `flowmq-rpc` label.
 
 Use `flowmq_rpc_engine_open` when a method can suspend between downstream
 calls. Configure the worker's monotonic clock, the maximum active documents,
@@ -486,13 +474,8 @@ The example sets `FLOWMQ_RECONNECT_DISABLED` to exercise one connection per
 worker. The FMS/3 example uses the codec directly. Socket identity policies
 use the verified TLS certificate and the FMQ HELLO identity.
 
-With `BUILD_EXAMPLES=ON` and `BUILD_TESTS=ON`, run the multicore example's
-1-, 4-, and 16-worker cases through CTest.
-
-```sh
-ctest --test-dir build/flowmq -R '^test_flowmq_multicore_reqrep_' \
-  --no-tests=error --output-on-failure
-```
+Run the 1-, 4-, and 16-worker cases with
+`slate test --preset tests --filter test_flowmq_multicore_reqrep_`.
 
 See the integration tests for [TLS and reconnect](flowmq/tests/runtime/test_flowmq_socket.c),
 [IPC](flowmq/tests/transport/test_flowmq_ipc.c), and
@@ -616,7 +599,7 @@ their own source revision, SDK versions, workload, and measurement limits.
 Open an [issue](https://github.com/qigao/flowmq/issues) with a reproducible case,
 platform details, and the source and SDK versions involved. For changes, follow
 the [repository development guidance](AGENTS.md), build the complete configured
-graph, and run the relevant formal CTests. Keep protocol changes synchronized
+graph, and run the relevant Slate tests. Keep protocol changes synchronized
 with their specifications and examples.
 
 ## License

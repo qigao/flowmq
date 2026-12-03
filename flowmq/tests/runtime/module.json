@@ -5,7 +5,7 @@
       "target": {
         "kind": "executable",
         "private": {
-          "deps": ["flowmq_transport_test", "saltsbase_tinytest"]
+          "deps": ["flowmq_transport_test", "tinytest"]
         },
         "test": {
           "labels": ["flowmq", "flowmq-transport"]
@@ -20,7 +20,7 @@
         "files": ["test_flowmq_socket.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../../src/runtime"]
       },
       "test": {
@@ -33,7 +33,7 @@
         "files": ["test_flowmq_socket.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../../src/runtime"],
         "defines": {
           "FLOWMQ_TEST_PEER_POOL": "1"
@@ -49,7 +49,7 @@
         "files": ["test_flowmq_progress.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "salts_cnet", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "cnet", "tinytest"],
         "includeDirs": ["../../src/runtime", "../../src/transport/cnet"]
       },
       "test": {
@@ -63,7 +63,7 @@
         "files": ["test_flowmq_progress.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "salts_cnet", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "cnet", "tinytest"],
         "includeDirs": ["../../src/runtime", "../../src/transport/cnet"],
         "defines": {
           "FLOWMQ_TEST_PEER_POOL": "1"
@@ -80,7 +80,7 @@
         "files": ["test_flowmq_owner_fault.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../../src/runtime"]
       },
       "test": {
@@ -93,7 +93,7 @@
         "files": ["test_flowmq_owner_fault.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../../src/runtime"],
         "defines": {
           "FLOWMQ_TEST_PEER_POOL": "1"
@@ -109,7 +109,7 @@
         "files": ["test_flowmq_owner_fault.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../../src/runtime"],
         "defines": {
           "FLOWMQ_TEST_OWNER_LISTENER": "1"
@@ -126,7 +126,7 @@
         "files": ["test_flowmq_owner_fault.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../../src/runtime"],
         "defines": {
           "FLOWMQ_TEST_PEER_POOL": "1",
@@ -144,7 +144,7 @@
         "files": ["test_flowmq_owner_listener.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../../src/runtime"],
         "defines": {
           "FLOWMQ_TEST_OWNER_LISTENER": "1"
@@ -161,7 +161,7 @@
         "files": ["test_flowmq_owner_listener.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../../src/runtime"],
         "defines": {
           "FLOWMQ_TEST_PEER_POOL": "1",
@@ -179,7 +179,7 @@
         "files": ["test_flowmq_owner_batch.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../../src/runtime"]
       },
       "test": {
@@ -192,7 +192,7 @@
         "files": ["test_flowmq_socket_option.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../../src/runtime", "../../src/core/pattern"]
       },
       "test": {
@@ -205,7 +205,7 @@
         "files": ["test_flowmq_peer_state.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "tinytest"],
         "includeDirs": ["../../src/runtime", "../../src/core/session"]
       },
       "test": {

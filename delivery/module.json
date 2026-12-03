@@ -6,7 +6,16 @@
   },
   "public": {
     "includeDirs": ["include"],
-    "deps": ["turbodb_orm"]
+    "deps": ["turbo_orm"]
   },
-  "include": ["tests/module.json"]
+  "include": ["tests/module.json"],
+  "install": {
+    "headers": [
+      {
+        "from": "include",
+        "to": "include"
+      }
+    ],
+    "packageDeps": true
+  }
 }

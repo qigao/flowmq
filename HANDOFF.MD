@@ -19,3 +19,9 @@ Slate 0.1.14 将候选工具链的 `vcpkgTriplet` 视为字面值，也将 `sour
 Slate 在共享库边界结束链接遍历。MDP 直接调用 Salts Core 的内存和同步 API，因此清单显式链接 `saltsbase_core`。`test.environment` 使用字面值，持久投递测试以 DLL 暂存目录为工作目录，并用相对路径加载 SQLite 驱动。`slate test --preset tests --label flowmq-delivery` 验证了投递与崩溃恢复。
 
 Slate 测试保留 CTest 显式声明的超时。Windows 两套 socket 测试分别用了 92.67 秒和 95.36 秒，指定 60 秒会在 FIFO 环绕用例结束前终止。用 `slate test --preset tests --list` 核对注册，再用 `slate test --preset tests` 验证链接及运行时依赖。`llvm-readobj --coff-exports` 对照 CMake Release 产物，106 个导出名称和序号一致。
+
+# Slate 0.1.25 与固定版本的 SDK
+
+SDK 使用 Slate 原始目录 provider。构建时必须区分宿主 IDL 工具和目标库；Android 使用宿主的 salts-idlc 及模板。安装时打包 Slate 消费方所需的头文件、链接输入和运行库。CMake 消费方继续通过已安装的 FlowMQConfig.cmake 取得原有命名目标和固定版本依赖。
+
+Windows 上，libzmq.dll 的导入表包含 libc++.dll、libunwind.dll 和 libwinpthread-1.dll。仅暂存 libzmq.dll 会使批量测试进程在启动时返回 0xc0000135。LLVM-MinGW 的工具链清单声明这三个运行库后，`slate test --preset zmq --filter test_bench_flowmq_batch` 的三个测试均通过。

@@ -6,7 +6,16 @@
   },
   "public": {
     "includeDirs": ["include"],
-    "deps": ["flowmq_mdp", "saltsbase_json"]
+    "deps": ["flowmq_mdp", "json_parser"]
   },
-  "include": ["tests/module.json"]
+  "include": ["tests/module.json"],
+  "install": {
+    "headers": [
+      {
+        "from": "include",
+        "to": "include"
+      }
+    ],
+    "packageDeps": true
+  }
 }

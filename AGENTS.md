@@ -11,9 +11,9 @@
 
 ## 统一失败策略：fail fast，let it fail
 
-- 此规则同时适用于生产代码、测试、示例、`CMakeLists.txt`、CMake 模块、`CMakePresets.json`、`CMakeUserPresets.json`、构建脚本和 CI。
+- 此规则同时适用于生产代码、测试、示例、`slate.json`、模块清单、构建脚本和 CI。
 - 无效输入、配置缺失、依赖缺失、不支持的功能或工具链，以及不变量破坏，应在最早能够确定错误的边界失败。代码按现有错误码/Result 契约向上传播；脚本保留非零退出码；配置或构建失败即停止对应流程。fail fast 不等于把可返回的运行时错误一律改成进程终止，也不免除资源清理义务。
-- let it fail：底层 API、CMake 原生命令或构建工具已经能报告错误时，直接依赖其失败语义，不重复堆叠目标存在性、文件存在性或类型检查。只有能更早识别真实契约错误、提供必要上下文或防止未定义行为时才增加检查；不得删除必要的输入、算术、所有权或安全校验。
+- let it fail：底层 API、Slate 命令或构建工具已经能报告错误时，直接依赖其失败语义，不重复堆叠目标存在性、文件存在性或类型检查。只有能更早识别真实契约错误、提供必要上下文或防止未定义行为时才增加检查；不得删除必要的输入、算术、所有权或安全校验。
 - 不能处理错误的中间层直接传播；确认调用成功后再使用仅在成功时有效的输出。日志集中在消费或转换错误的边界，资源清理保持单一明确的归属与路径。
 - 不得在失败后通过返回成功、仅警告后继续、静默跳过模块/测试、自动关闭功能、替换实现、切换工具链或搜索其他依赖来源掩盖错误。修复配置与依赖的事实源，不在消费方通过兼容分支、猜测路径或自动修复逻辑绕过失败。正常的平台选择和既有契约要求的兼容行为不属于此类错误掩盖。
 - 重试、恢复或备用实现仅限用户明确授权或现有协议契约必需的行为；不得仅以防御性编程、兼容旧配置或设计文档中的建议为由自行添加。须保留原始失败信息，明确触发条件、终止条件、语义差异、风险、正式测试及移除条件或长期保留依据；备用路径与主路径共享事实源，不得绕过配置错误、不变量破坏、数据损坏或安全失败。
@@ -66,26 +66,24 @@
 
 ## 上游 SDK 与本地 `.env`
 
-- `VCPKG_CACHE_VERSION`、`SALTS_BASE_VERSION` 由加载后的父环境或本地 `.env` 选择精确发布版本（不带 `v`）；同步维护 `.env.example` 和同名 CI variables。CMake 不隐式读取 `.env`，API 兼容性下限不等于当前选用版本。
+- `VCPKG_CACHE_VERSION`、`SALTS_BASE_VERSION` 由加载后的父环境或本地 `.env` 选择精确发布版本（不带 `v`）；同步维护 `.env.example` 和同名 CI variables。Slate 只读取清单声明的环境变量，父进程环境优先于 `.env`，API 兼容性下限不等于当前选用版本。
 - 升级时只读取、更新相关非密钥字段，保留凭据和其他机器设置，不输出完整 `.env`，不提交 `.env`。基础设施 checkout 必须对应所选发布；已有脏 checkout 保留原状，不用 reset/覆盖方式升级。
 - vcpkg-cache 使用共享 `resolve-release` 将平台发布描述解析成构建目录内的 URL/SHA-256 锁，再以 `locked` 恢复；SDK 根取自返回的 `root`/回执。SaltsBase 使用所选公开发布清单核对版本、平台、生产者 CI、大小和摘要，然后恢复原始 SDK。入口见 [README](README.md#upstream-dependency-versions)，不复制下载框架或用旧 SDK 兜底。
 - 同步更新 `.env` 的 `VCPKG_CACHE_REPOSITORY_ROOT`、`VCPKG_INSTALLED_DIR`、`SALTS_BASE_ROOT` 及相应版本变量，使它们属于同一轮匹配编译器/triplet 的恢复结果。使用版本独立的安装目录，不覆盖旧 SDK；缺少发布资产、变量或摘要不符即失败。
-- SDK、编译器或 triplet 变更后，显式以 `cmake --fresh --preset <user-preset>` 重新配置，清除旧 `GmSSL_DIR`、JPEG 等包查找缓存；普通构建不自动清缓存。随后用既有完整 build graph 和正式 CTest 验证。Android 的 ELF 对齐检查属于构建/安装验收，不能据此宣称设备运行通过。
+- SDK、编译器或 triplet 变更后，用 `slate doctor --preset <name>` 检查所选工具链、SDK 和平台，再通过完整构建图和正式测试验证。Android 的 ELF 对齐检查属于构建/安装验收，不能据此宣称设备运行通过。
 
 ## 构建与验证
 
 
 - 禁止生成、新增或恢复 install/installer、consumer、installed-consumer、smoke 等独立验证工程；不得通过改名、换目录、放入 CI 或临时分支绕过。验证复用本项目的构建目标和正式测试入口。正常的 install/package 命令及发布流程不属于此禁令。
 - 需要仅用于本次验证的临时改动时，可在单独分支中实现，通过本项目 presets 和测试入口验证；完成后记录命令、结果与限制，删除临时验证改动及该分支，不合入交付分支。若创建了临时 worktree，也一并清理；只清理本任务创建的内容，保留用户已有分支、工作树和未提交改动。长期需要的正式回归测试仍归属现有测试套件。
-- CMake 依赖使用必需查找，生成输入按构建依赖关系显式声明，必需的文件使用非可选 include；工具链、SDK 和环境输入以用户配置及既有依赖入口为事实源，失败处理统一遵守“统一失败策略”。
-- 项目功能开关 `CMakeOptions.cmake` ,模块无条件组装，测试由 `BUILD_TESTS` 控制，Benchmark由`BUILD_BENCHMARK`控制,平台实现按目标 OS 选择；除上述四项外，CMake 文件和 presets 不得新增或恢复模块、测试子集或诊断功能开关。
-- 使用preset编译时，`CMakeUserPresets.json` 中的相关变量可通过.env来指定
-- 目标设计复用 `cmake/CmakeUtils.cmake`，源码按所属目录使用 `file(GLOB ... CONFIGURE_DEPENDS)` 或现有 `cmake_add_source` 收集并设置 `source_group`；平台互斥源码和生成源码由调用方明确归属。
-- 测试源码、数据、fixture、Mock、支持文件和 CMake 注册归对应模块的 `tests/`（已有 `test/` 目录沿用）；模块通过 `BUILD_TESTS` 添加自己的测试目录。不得把模块测试搬到根 `tests/`，也不得由根目录或跨模块聚合文件集中注册。跨模块集成测试归被验证能力的 owner 模块，共享 fixture 保持单一归属。
+- 用 Slate 的 `provider` 和公开或私有依赖声明 SDK，用 `preTasks` 声明生成输入和输出。工具链、SDK 和环境输入以用户配置及既有依赖入口为事实源。
+- 平台选择归 `slates/Platforms.json`，构建和测试配置归 `slate.json` 的 presets；选择已有测试和基准使用名称或标签。
+- 源码、测试数据、fixture、Mock 和测试注册归对应模块。模块清单通过 `include` 加载本模块的测试清单；跨模块测试归被验证能力的 owner 模块，共享 fixture 保持单一归属。
 - 复用正式测试覆盖行为、ownership、ABI、状态和失败路径；先最小相关测试，再相邻回归，按风险决定是否扩大。
-- CI 的 configure 决定完整 build graph；`cmake --build` 构建该 graph，不在 workflow 中用 `--target` 或点名 target 缩减范围。
-- CI 的测试和 benchmark 统一通过 CTest 执行，不直接运行 CMake 生成的 executable；用 CTest 名称、标签和过滤器选择执行范围，Debug/Release 和 sanitizer 由现有 presets 选择，不为此新增功能开关。
-- 不用 CMake 读取源码/workflow 后以 `string(FIND)` 或 marker 证明行为正确；C/C++ 运行时行为由正式可执行测试验证，构建规则通过实际 configure/build 及正式测试入口验证。
+- CI 的 configure 决定完整 build graph；`slate build` 构建该 graph，不在 workflow 中用 `--target` 或点名 target 缩减范围。
+- CI 的测试和 benchmark 统一通过 `slate test` 执行；用 Slate 测试 名称、标签和过滤器选择执行范围，Debug/Release 和 sanitizer 由现有 presets 选择，不为此新增功能开关。
+- 不用构建脚本读取源码/workflow 后以 marker 证明行为正确；C/C++ 运行时行为由正式可执行测试验证，构建规则通过实际 configure/build 及正式测试入口验证。
 - 纯文档任务核对规则、引用、技能名称、事实源和 diff，不为满足流程而修改代码、运行无关构建或新增验证工程。
 
 ## 交流与审查

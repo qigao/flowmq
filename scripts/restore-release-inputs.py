@@ -52,7 +52,7 @@ class Inputs:
         self.target_sdks = {}
 
     def cache(self, triplet):
-        descriptor = Path("cmake/dependencies") / f"{triplet}.lock.json"
+        descriptor = Path("slates/dependencies") / f"{triplet}.lock.json"
         lock = self.output / f"vcpkg-cache-{version('VCPKG_CACHE')}-{triplet}.json"
         subprocess.run(
             [sys.executable, str(self.reader), "resolve-release", str(descriptor),
@@ -63,7 +63,7 @@ class Inputs:
         receipt = json.loads(subprocess.check_output(
             [sys.executable, str(self.reader), "locked", str(lock),
              "--destination", str(destination), "--reuse", "--payload", "vcpkg_installed",
-             "--require", f"{triplet}/share/llhttp/llhttp-config.cmake"],
+             "--require", f"{triplet}/include/llhttp.h"],
         ))
         self.roots["VCPKG_INSTALLED_DIR"] = Path(receipt["root"])
 
@@ -101,6 +101,7 @@ class Inputs:
         if (not identity_ok or manifest["version"] != selected
                 or manifest["commit"] != commit_of(repo, selected)):
             raise ValueError(f"{repo}: manifest identity mismatch")
+        attempt = None
         if repo in ("salts-base", "cmeta"):
             if (manifest["schemaVersion"] != 1 or manifest["tag"] != release["tag_name"]
                     or manifest["ci"]["conclusion"] != "success"):
@@ -112,12 +113,30 @@ class Inputs:
             if manifest["schema"] != 1:
                 raise ValueError(f"{repo}: invalid producer manifest schema")
             row, = (row for row in manifest["sdks"] if row["profile"] == profile)
-            name = row["file"] if repo == "turbodb" else row["asset"]
-            run_id, tree = manifest["producer_run"], manifest["tree"]
-        run = api(repo, f"actions/runs/{run_id}")
-        for commit in {run["head_sha"], manifest["commit"]}:
-            if api(repo, f"git/commits/{commit}")["tree"]["sha"] != tree:
-                raise ValueError(f"{repo}: producer source tree mismatch")
+            if repo == "salts-cnet" and "ci" in manifest:
+                meta = row["sdk_manifest"]
+                if (manifest["tag"] != release["tag_name"] or meta["source"] != manifest["commit"]
+                        or meta["profile"] != profile or meta["version"] != selected
+                        or meta["base_version"] != manifest["base_version"]
+                        or meta["cache_version"] != manifest["cache_version"]):
+                    raise ValueError(f"{repo}: SDK identity differs from release manifest")
+                name = row["file"]
+                run_id, attempt = manifest["ci"]["runId"], int(manifest["ci"]["runAttempt"])
+                if attempt < 1:
+                    raise ValueError(f"{repo}: invalid producer run attempt")
+            else:
+                name = row["file"] if repo == "turbodb" else row["asset"]
+                run_id, tree = manifest["producer_run"], manifest["tree"]
+        run_path = f"actions/runs/{run_id}"
+        if attempt is not None:
+            run = api(repo, f"{run_path}/attempts/{attempt}")
+            if run["head_sha"] != manifest["commit"]:
+                raise ValueError(f"{repo}: producer commit mismatch")
+        else:
+            run = api(repo, run_path)
+            for commit in {run["head_sha"], manifest["commit"]}:
+                if api(repo, f"git/commits/{commit}")["tree"]["sha"] != tree:
+                    raise ValueError(f"{repo}: producer source tree mismatch")
         if run["conclusion"] != "success":
             raise ValueError(f"{repo}: producer CI did not succeed")
 
@@ -165,6 +184,20 @@ def main():
         if args.host_sdk_profile and repo != "salts-cnet":
             inputs.sdk(repo, key, args.host_sdk_profile, host=True)
     inputs.sdk("turbodb", "TURBODB", args.sdk_profile)
+    plugin_suffix = ".dll" if "windows" in args.triplet else ".so"
+    inputs.roots["FLOWMQ_SQLITE_DRIVER"] = (inputs.roots["TURBODB_ROOT"] / "lib/turbodb/drivers"
+                                           / ("turbodb_driver_sqlite" + plugin_suffix))
+    if not args.host_sdk_profile:
+        for key in ("SALTS_BASE", "SALTS_UTILS", "CMETA"):
+            inputs.roots[key + "_HOST_ROOT"] = inputs.roots[key + "_ROOT"]
+    host_profile = args.host_sdk_profile or args.sdk_profile
+    if host_profile.startswith("windows-"):
+        runtime = "bin/libsalts.dll" if "mingw" in host_profile else "bin/salts.dll"
+    elif host_profile.startswith("macos-"):
+        runtime = "lib/libsalts.dylib"
+    else:
+        runtime = "lib/libsalts.so"
+    inputs.roots["FLOWMQ_IDLC_RUNTIME"] = inputs.roots["SALTS_BASE_HOST_ROOT"] / runtime
     with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
         for key, root in inputs.roots.items():
             print(f"{key}={root.as_posix()}", file=output)

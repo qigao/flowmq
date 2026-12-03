@@ -63,7 +63,7 @@ jobs:
           PUBLISH_RELEASE: ${{ inputs.publish_release }}
         run: |
           set -euo pipefail
-          source_version="$(awk '/^[[:space:]]*VERSION[[:space:]]+[0-9]/{print $2; exit}' CMakeLists.txt)"
+          source_version="$(jq -er .version slate.json)"
           [[ "$source_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test "$source_version" = "$(jq -r '."version-semver"' vcpkg.json)"
           source_commit="$(git rev-parse HEAD)"
@@ -92,10 +92,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: linux, runner: ubuntu-24.04, rid: linux-x64, triplet: x64-linux, profile: linux-clang-x64, cnet: linux-x64, preset: ci-llvm-native-release-user }
-          - { os: windows, runner: windows-2025, rid: windows-x64, triplet: qigao-x64-windows-llvm-mingw, profile: windows-llvm-mingw-x64, cnet: windows-x64, preset: ci-llvm-mingw-x64-release-user }
-          - { os: macos, runner: macos-15, rid: macos-arm64, triplet: arm64-osx, profile: macos-clang-arm64, cnet: macos-arm64, preset: ci-llvm-native-release-user }
-          - { os: android, runner: ubuntu-24.04, rid: android-arm64-v8a, triplet: arm64-android, profile: android-arm64, cnet: android-arm64, preset: ci-android-arm64-release-user }
+          - { os: linux, runner: ubuntu-24.04, rid: linux-x64, triplet: x64-linux, profile: linux-clang-x64, cnet: linux-x64, preset: tests }
+          - { os: windows, runner: windows-2025, rid: windows-x64, triplet: qigao-x64-windows-llvm-mingw, profile: windows-llvm-mingw-x64, cnet: windows-x64, preset: tests }
+          - { os: macos, runner: macos-15, rid: macos-arm64, triplet: arm64-osx, profile: macos-clang-arm64, cnet: macos-arm64, preset: tests }
+          - { os: android, runner: ubuntu-24.04, rid: android-arm64-v8a, triplet: arm64-android, profile: android-arm64, cnet: android-arm64, preset: release }
     env:
       FLOWMQ_RID: ${{ matrix.rid }}
       VCPKG_TARGET_TRIPLET: ${{ matrix.triplet }}
@@ -112,13 +112,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: qigao/salts-base/.github/actions/setup-slate@f136c90bb4c2057e9bc5d6a2415720cd674849d5
+        with:
+          version: '0.1.25'
+          rid: ${{ matrix.os == 'android' && 'linux-x64' || matrix.rid }}
       - name: Restore native compiler objects
         if: matrix.os != 'windows'
         uses: actions/cache@v4
         with:
           path: build/ccache
-          key: flowmq-ccache-${{ matrix.rid }}-${{ hashFiles('.env.example', 'cmake/dependencies/*.json') }}-${{ github.sha }}
-          restore-keys: flowmq-ccache-${{ matrix.rid }}-${{ hashFiles('.env.example', 'cmake/dependencies/*.json') }}-
+          key: flowmq-ccache-${{ matrix.rid }}-${{ hashFiles('.env.example', 'slates/dependencies/*.json') }}-${{ github.sha }}
+          restore-keys: flowmq-ccache-${{ matrix.rid }}-${{ hashFiles('.env.example', 'slates/dependencies/*.json') }}-
       - name: Set up llvm-mingw
         if: matrix.os == 'windows'
         id: mingw
@@ -129,6 +133,18 @@ jobs:
       - name: Set up native ccache
         if: matrix.os != 'windows'
         uses: qigao/vcpkg-cache/.github/actions/setup-ccache@v0.1.3
+      - name: Enable compiler cache for the runner toolchain
+        if: matrix.os != 'windows'
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+          manifest = Path("slates/Platforms.json")
+          platforms = json.loads(manifest.read_text())
+          for candidate in platforms["toolchains"].values():
+              if candidate["driver"] in ("clang", "gcc"):
+                  candidate["launcher"] = "ccache"
+          manifest.write_text(json.dumps(platforms))
       - uses: actions/checkout@v4
         with:
           repository: qigao/vcpkg-cache
@@ -146,7 +162,7 @@ jobs:
           if [[ "${{ matrix.os }}" == android ]]; then
             args+=(--host-sdk-profile linux-clang-x64)
           fi
-          python cmake/ci/restore-release-inputs.py "${args[@]}"
+          python scripts/restore-release-inputs.py "${args[@]}"
       - name: Configure, build, test and install
         shell: bash
         env:
@@ -157,13 +173,12 @@ jobs:
         run: |
           set -euo pipefail
           prefix="stage/sdk/$FLOWMQ_RID"
-          args=(-DCMAKE_INSTALL_PREFIX="$PWD/$prefix"
-                -DBUILD_ZMQ_BENCHMARK="$FLOWMQ_ZMQ_BENCHMARK")
           qualification=runtime
           case "${{ matrix.os }}" in
             windows)
               LLVM_MINGW_ROOT="$(cygpath -m "$LLVM_MINGW_ROOT")"
               export LLVM_MINGW_ROOT
+              echo "LLVM_MINGW_ROOT=$LLVM_MINGW_ROOT" >> "$GITHUB_ENV"
               runtime_dirs=("$LLVM_MINGW_ROOT/bin" "$LLVM_MINGW_ROOT/x86_64-w64-mingw32/bin"
                             "$SALTS_BASE_ROOT/bin" "$SALTS_CNET_ROOT/bin" "$SALTS_UTILS_ROOT/bin"
                             "$TURBODB_ROOT/bin" "$VCPKG_INSTALLED_DIR/$VCPKG_TARGET_TRIPLET/bin")
@@ -173,22 +188,27 @@ jobs:
               done
               ;;
             linux|macos)
-              args+=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
+              loader=LD_LIBRARY_PATH
+              [[ "${{ matrix.os }}" != macos ]] || loader=DYLD_LIBRARY_PATH
+              paths="$SALTS_BASE_ROOT/lib:$SALTS_UTILS_ROOT/lib:$SALTS_CNET_ROOT/lib:$TURBODB_ROOT/lib:$VCPKG_INSTALLED_DIR/$VCPKG_TARGET_TRIPLET/lib"
+              export "$loader=$paths"
+              echo "$loader=$paths" >> "$GITHUB_ENV"
               ;;
             android)
-              args+=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DBUILD_ZMQ_BENCHMARK=OFF)
+              export ANDROID_NDK_TOOLCHAIN_DIR="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64"
               qualification=compile-link
               ;;
           esac
+          platform="${{ matrix.os == 'android' && 'android-arm64' || matrix.rid }}"
+          slate build --preset "${{ matrix.preset }}" --platform "$platform"
           if [[ "$qualification" == runtime ]]; then
-            args+=(-DBUILD_EXAMPLES=ON)
+            slate test --preset tests --platform "$platform"
           fi
-          cmake --preset "${{ matrix.preset }}" "${args[@]}"
-          cmake --build --preset "${{ matrix.preset }}"
-          if [[ "$qualification" == runtime ]]; then
-            ctest --preset "${{ matrix.preset }}" -LE benchmark --no-tests=error --output-on-failure
+          if [[ "$FLOWMQ_ZMQ_BENCHMARK" == ON && "$qualification" == runtime ]]; then
+            slate build --preset zmq
+            slate test --preset zmq --filter test_ --label flowmq-transport
           fi
-          cmake --build --preset "install-${{ matrix.preset }}"
+          slate install --preset release --platform "$platform" --target flowmq --target flowmq_mdp --target flowmq_rpc --target flowmq_delivery --components runtime,dev --prefix "$prefix"
           cat > "$prefix/flowmq-sdk-manifest.txt" <<EOF
           version=$PACKAGE_VERSION
           source_version=$SOURCE_VERSION
@@ -230,18 +250,12 @@ jobs:
             wake_runs_per_configuration = ${{ inputs.run_wake_benchmark && 5 || 0 }}
           }
           $evidence | ConvertTo-Json | Set-Content build/flowmq-zmq-provenance.json
-      - name: Compare incoming wake latency on Unix hosts
-        if: (matrix.os == 'linux' || matrix.os == 'macos') && github.event_name == 'workflow_dispatch' && inputs.run_wake_benchmark
+      - name: Compare incoming wake latency on native hosts
+        if: matrix.os != 'android' && github.event_name == 'workflow_dispatch' && inputs.run_wake_benchmark
         shell: bash
         run: |
           set -euo pipefail
-          ctest --preset "${{ matrix.preset }}" --no-tests=error -R '^bench_flowmq_wake$' -V --output-log build/flowmq-wake.log
-      - name: Compare incoming wake latency on Windows
-        if: matrix.os == 'windows' && github.event_name == 'workflow_dispatch' && inputs.run_wake_benchmark
-        shell: cmd
-        run: |
-          ctest --preset "${{ matrix.preset }}" --no-tests=error -R "^bench_flowmq_wake$" -V --output-log build/flowmq-wake.log
-          if errorlevel 1 exit /b 1
+          slate test --preset benchmark --filter bench_flowmq_wake | tee build/flowmq-wake.log
       - name: Upload host wake evidence
         if: always() && matrix.os != 'android' && github.event_name == 'workflow_dispatch' && inputs.run_wake_benchmark
         uses: actions/upload-artifact@v4
@@ -251,19 +265,14 @@ jobs:
             build/flowmq-zmq-provenance.json
             build/flowmq-wake.log
           if-no-files-found: error
-      - name: Attribute progress and retained costs on Unix hosts
-        if: (matrix.os == 'linux' || matrix.os == 'macos') && github.event_name == 'workflow_dispatch' && inputs.run_diagnostics
+      - name: Attribute progress and retained costs on native hosts
+        if: matrix.os != 'android' && github.event_name == 'workflow_dispatch' && inputs.run_diagnostics
         shell: bash
         run: |
           set -euo pipefail
-          ctest --preset "${{ matrix.preset }}" --no-tests=error -R '^bench_flowmq_(wait_policy|progress_phases|progress_ablation|lane_sg_sweep)$' \
-            -V --output-log build/flowmq-diagnostics.log
-      - name: Attribute progress and retained costs on Windows
-        if: matrix.os == 'windows' && github.event_name == 'workflow_dispatch' && inputs.run_diagnostics
-        shell: cmd
-        run: |
-          ctest --preset "${{ matrix.preset }}" --no-tests=error -R "^bench_flowmq_(wait_policy|progress_phases|progress_ablation|lane_sg_sweep)$" -V --output-log build/flowmq-diagnostics.log
-          if errorlevel 1 exit /b 1
+          for name in wait_policy progress_phases progress_ablation lane_sg_sweep; do
+            slate test --preset zmq --filter "bench_flowmq_$name" || exit $?
+          done | tee build/flowmq-diagnostics.log
       - name: Upload host diagnostic evidence
         if: always() && matrix.os != 'android' && github.event_name == 'workflow_dispatch' && inputs.run_diagnostics
         uses: actions/upload-artifact@v4
@@ -273,23 +282,15 @@ jobs:
             build/flowmq-zmq-provenance.json
             build/flowmq-diagnostics.log
           if-no-files-found: error
-      - name: Compare FlowMQ and ZMQ on Unix hosts
-        if: (matrix.os == 'linux' || matrix.os == 'macos') && github.event_name == 'workflow_dispatch' && inputs.run_benchmarks
+      - name: Compare FlowMQ and ZMQ on native hosts
+        if: matrix.os != 'android' && github.event_name == 'workflow_dispatch' && inputs.run_benchmarks
         shell: bash
         run: |
           set -euo pipefail
-          ctest --preset "${{ matrix.preset }}" --no-tests=error -R '^bench_flowmq_zmq_comparison$' \
-            --repeat until-fail:5 -V --output-log build/flowmq-zmq-paired.log
-          ctest --preset "${{ matrix.preset }}" --no-tests=error -R '^bench_flowmq_lane_handoff$' \
-            -V --output-log build/flowmq-zmq-lanes.log
-      - name: Compare FlowMQ and ZMQ on Windows
-        if: matrix.os == 'windows' && github.event_name == 'workflow_dispatch' && inputs.run_benchmarks
-        shell: cmd
-        run: |
-          ctest --preset "${{ matrix.preset }}" --no-tests=error -R "^bench_flowmq_zmq_comparison$" --repeat until-fail:5 -V --output-log build/flowmq-zmq-paired.log
-          if errorlevel 1 exit /b 1
-          ctest --preset "${{ matrix.preset }}" --no-tests=error -R "^bench_flowmq_lane_handoff$" -V --output-log build/flowmq-zmq-lanes.log
-          if errorlevel 1 exit /b 1
+          for run in 1 2 3 4 5; do
+            slate test --preset zmq --filter bench_flowmq_zmq_comparison || exit $?
+          done | tee build/flowmq-zmq-paired.log
+          slate test --preset zmq --filter bench_flowmq_lane_handoff | tee build/flowmq-zmq-lanes.log
       - name: Upload host ZMQ comparison evidence
         if: always() && matrix.os != 'android' && github.event_name == 'workflow_dispatch' && inputs.run_benchmarks
         uses: actions/upload-artifact@v4
@@ -300,19 +301,12 @@ jobs:
             build/flowmq-zmq-paired.log
             build/flowmq-zmq-lanes.log
           if-no-files-found: error
-      - name: Compare peer pool on native Unix owners
-        if: (matrix.os == 'linux' || matrix.os == 'macos') && github.event_name == 'workflow_dispatch' && inputs.run_benchmarks
+      - name: Compare peer pool on native hosts
+        if: matrix.os != 'android' && github.event_name == 'workflow_dispatch' && inputs.run_benchmarks
         shell: bash
         run: |
           set -euo pipefail
-          ctest --preset "${{ matrix.preset }}" -R '^bench_flowmq_peer_pool_' -V \
-            --output-log build/peer-pool-comparison.log
-      - name: Compare peer pool on Windows owners
-        if: matrix.os == 'windows' && github.event_name == 'workflow_dispatch' && inputs.run_benchmarks
-        shell: cmd
-        run: |
-          ctest --preset "${{ matrix.preset }}" -R "^bench_flowmq_peer_pool_" -V --output-log build/peer-pool-comparison.log
-          if errorlevel 1 exit /b 1
+          slate test --preset zmq --filter bench_flowmq_peer_pool_ | tee build/peer-pool-comparison.log
       - name: Upload peer pool comparison
         if: always() && matrix.os != 'android' && github.event_name == 'workflow_dispatch' && inputs.run_benchmarks
         uses: actions/upload-artifact@v4
@@ -325,14 +319,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export LD_LIBRARY_PATH="$SALTS_UTILS_ROOT/lib:$SALTS_BASE_ROOT/lib:$SALTS_CNET_ROOT/lib:$VCPKG_INSTALLED_DIR/$VCPKG_TARGET_TRIPLET/lib"
           result_dir="$GITHUB_WORKSPACE/flowmq-benchmark-results"
-          benchmark="$GITHUB_WORKSPACE/build/${{ matrix.preset }}/bin/bench_flowmq_owner_parallel"
+          benchmark=bench_flowmq_owner_parallel
           mkdir -p "$result_dir"
-          if [[ ! -x "$benchmark" ]]; then
-            echo "FlowMQ owner-parallel benchmark executable not found: $benchmark" >&2
-            exit 1
-          fi
 
           allowed="$(taskset -pc "$BASHPID" | sed 's/.*: //')"
           topology="$result_dir/cpu-topology.csv"
@@ -391,7 +380,7 @@ jobs:
             export FLOWMQ_OWNER_PARALLEL_CPU_B="$cpu_b"
             export FLOWMQ_OWNER_PARALLEL_OUTPUT="$prefix"
 
-            "$benchmark" 2>&1 | tee "$prefix.md"
+            slate test --preset zmq --filter "$benchmark" --label benchmark 2>&1 | tee "$prefix.md"
             {
               echo ""
               echo "## FlowMQ owner-affine multicore: $label (owners $cpu_a,$cpu_b)"
@@ -421,18 +410,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export LD_LIBRARY_PATH="$SALTS_UTILS_ROOT/lib:$SALTS_BASE_ROOT/lib:$SALTSCORE_ROOT/lib:$FLOWMQ_DEPENDENCY_PREFIX/lib"
           source "$GITHUB_WORKSPACE/flowmq-benchmark-results/cpu-set.txt"
           result_dir="$GITHUB_WORKSPACE/flowmq-shared-wait-results"
-          benchmark="$GITHUB_WORKSPACE/build/${{ matrix.preset }}/bin/bench_flowmq_owner_shared_wait"
+          benchmark=bench_flowmq_owner_shared_wait
           mkdir -p "$result_dir"
-          if [[ ! -x "$benchmark" ]]; then
-            echo "FlowMQ shared-wait benchmark executable not found: $benchmark" >&2
-            exit 1
-          fi
           export FLOWMQ_SHARED_WAIT_CPU="$one_cpu_set"
           export FLOWMQ_SHARED_WAIT_OUTPUT="$result_dir/flowmq-shared-wait"
-          "$benchmark" 2>&1 | tee "$result_dir/flowmq-shared-wait.md"
+          slate test --preset zmq --filter "$benchmark" --label benchmark 2>&1 | tee "$result_dir/flowmq-shared-wait.md"
           {
             echo ""
             echo "## FlowMQ public owner lane vs legacy multi-socket poll (owner CPU $one_cpu_set)"
@@ -444,15 +428,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export LD_LIBRARY_PATH="$SALTS_UTILS_ROOT/lib:$SALTS_BASE_ROOT/lib:$SALTSCORE_ROOT/lib:$FLOWMQ_DEPENDENCY_PREFIX/lib"
           source "$GITHUB_WORKSPACE/flowmq-benchmark-results/cpu-set.txt"
           result_dir="$GITHUB_WORKSPACE/flowmq-reuse-port-results"
-          benchmark="$GITHUB_WORKSPACE/build/${{ matrix.preset }}/bin/bench_flowmq_reuse_port_multicore"
+          benchmark=bench_flowmq_reuse_port_multicore
           mkdir -p "$result_dir"
-          if [[ ! -x "$benchmark" ]]; then
-            echo "FlowMQ reuse-port benchmark executable not found: $benchmark" >&2
-            exit 1
-          fi
           if [[ "$two_cpu_distinct_core_set" == "unavailable" ]]; then
             echo "No distinct physical core pair is available; reuse-port multicore benchmark skipped." | tee "$result_dir/skipped.md" | tee -a "$GITHUB_STEP_SUMMARY"
           else
@@ -461,7 +440,7 @@ jobs:
             export FLOWMQ_REUSE_PORT_CPU_A="$cpu_a"
             export FLOWMQ_REUSE_PORT_CPU_B="$cpu_b"
             export FLOWMQ_REUSE_PORT_OUTPUT="$result_dir/flowmq-reuse-port-multicore"
-            "$benchmark" 2>&1 | tee "$result_dir/flowmq-reuse-port-multicore.md"
+            slate test --preset zmq --filter "$benchmark" --label benchmark 2>&1 | tee "$result_dir/flowmq-reuse-port-multicore.md"
             {
               echo ""
               echo "## FlowMQ same-endpoint reuse-port multicore service (owners $cpu_a,$cpu_b)"
@@ -476,16 +455,11 @@ jobs:
           FLOWMQ_BENCH_CI: "1"
         run: |
           set -euo pipefail
-          export LD_LIBRARY_PATH="$SALTS_UTILS_ROOT/lib:$SALTS_BASE_ROOT/lib:$SALTSCORE_ROOT/lib:$FLOWMQ_DEPENDENCY_PREFIX/lib"
           result_dir="$GITHUB_WORKSPACE/flowmq-retained-tls-results"
-          benchmark="$GITHUB_WORKSPACE/build/${{ matrix.preset }}/bin/bench_flowmq_socket"
+          benchmark=bench_flowmq_socket_full
           mkdir -p "$result_dir"
-          if [[ ! -x "$benchmark" ]]; then
-            echo "FlowMQ socket benchmark executable not found: $benchmark" >&2
-            exit 1
-          fi
           log="$result_dir/flowmq-retained-tls.md"
-          "$benchmark" 2>&1 | tee "$log"
+          slate test --preset zmq --filter "$benchmark" --label benchmark 2>&1 | tee "$log"
           if grep -q '^TLS_EVIDENCE_FAIL ' "$log"; then
             echo "TLS retained evidence contains a failed operation" >&2
             exit 1
@@ -523,16 +497,11 @@ jobs:
           FLOWMQ_BENCH_CI: "1"
         run: |
           set -euo pipefail
-          export LD_LIBRARY_PATH="$SALTS_UTILS_ROOT/lib:$SALTS_BASE_ROOT/lib:$SALTSCORE_ROOT/lib:$FLOWMQ_DEPENDENCY_PREFIX/lib"
           result_dir="$GITHUB_WORKSPACE/flowmq-fanout-results"
-          benchmark="$GITHUB_WORKSPACE/build/${{ matrix.preset }}/bin/bench_flowmq_retained_fanout"
+          benchmark=bench_flowmq_retained_fanout
           mkdir -p "$result_dir"
-          if [[ ! -x "$benchmark" ]]; then
-            echo "FlowMQ retained fanout benchmark executable not found: $benchmark" >&2
-            exit 1
-          fi
           export FLOWMQ_FANOUT_OUTPUT="$result_dir/flowmq-retained-fanout"
-          "$benchmark" 2>&1 | tee "$result_dir/flowmq-retained-fanout.md"
+          slate test --preset zmq --filter "$benchmark" --label benchmark 2>&1 | tee "$result_dir/flowmq-retained-fanout.md"
           {
             echo ""
             echo "## FlowMQ retained fanout evidence"
@@ -591,7 +560,9 @@ jobs:
           PACKAGE_VERSION: ${{ needs.metadata.outputs.version }}
         run: |
           set -euo pipefail
-          test -f "stage/sdk/$FLOWMQ_RID/lib/cmake/FlowMQ/FlowMQConfig.cmake"
+          for library in flowmq flowmq_mdp flowmq_rpc flowmq_delivery; do
+            test -f "stage/sdk/$FLOWMQ_RID/share/slate/$library/pkg.json"
+          done
           mkdir -p dist
           tar -C stage/sdk -czf "dist/flowmq-$PACKAGE_VERSION-$FLOWMQ_RID.tar.gz" "$FLOWMQ_RID"
       - uses: actions/upload-artifact@v4
@@ -621,7 +592,7 @@ jobs:
           for rid in linux-x64 windows-x64 macos-arm64 android-arm64-v8a; do
             asset="flowmq-$PACKAGE_VERSION-$rid.tar.gz"
             tar -tzf "$asset" > "$RUNNER_TEMP/$rid.txt"
-            for file in lib/cmake/FlowMQ/FlowMQConfig.cmake include/flowmq_mdp.h \
+            for file in share/slate/flowmq/pkg.json lib/cmake/FlowMQ/FlowMQConfig.cmake include/flowmq.h include/flowmq_media_provider_v1.h include/flowmq_mdp.h \
                         include/flowmq_rpc.h include/flowmq_delivery.h flowmq-sdk-manifest.txt; do
               grep -Fxq "$rid/$file" "$RUNNER_TEMP/$rid.txt"
             done

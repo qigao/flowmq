@@ -1,7 +1,7 @@
 #ifndef FLOWMQ_EXPORT_H
 #define FLOWMQ_EXPORT_H
 
-/* CMake supplies FLOWMQ_API for Windows shared-library producers and consumers. */
+/* The build supplies FLOWMQ_API for Windows shared-library producers and consumers. */
 #ifndef FLOWMQ_API
   #if !defined(_WIN32) && defined(__GNUC__) && __GNUC__ >= 4
     #define FLOWMQ_API __attribute__((visibility("default")))

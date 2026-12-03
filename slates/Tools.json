@@ -1,17 +1,43 @@
 {
   "tools": {
-    "cmake": {
-      "program": "cmake"
+    "python": {
+      "program": "python3",
+      "variants": [
+        {
+          "when": {
+            "os": "windows"
+          },
+          "program": "python"
+        }
+      ]
     },
     "salts-idlc": {
-      "program": "cmake",
-      "args": [
-        "-E",
-        "env",
-        "--modify",
-        "PATH=path_list_prepend:${envPath:SALTS_BASE_ROOT}/bin",
-        "--",
-        "${envPath:SALTS_UTILS_ROOT}/bin/salts-idlc${host:exe}"
+      "program": "${envPath:SALTS_UTILS_HOST_ROOT}/bin/salts-idlc${host:exe}",
+      "variants": [
+        {
+          "when": {
+            "os": "windows"
+          },
+          "envPrepend": {
+            "PATH": ["${envPath:SALTS_UTILS_HOST_ROOT}/bin", "${envPath:CMETA_HOST_ROOT}/bin", "${envPath:SALTS_BASE_HOST_ROOT}/bin"]
+          }
+        },
+        {
+          "when": {
+            "os": "linux"
+          },
+          "envPrepend": {
+            "LD_LIBRARY_PATH": ["${envPath:SALTS_UTILS_HOST_ROOT}/lib", "${envPath:CMETA_HOST_ROOT}/lib", "${envPath:SALTS_BASE_HOST_ROOT}/lib"]
+          }
+        },
+        {
+          "when": {
+            "os": "macos"
+          },
+          "envPrepend": {
+            "DYLD_LIBRARY_PATH": ["${envPath:SALTS_UTILS_HOST_ROOT}/lib", "${envPath:CMETA_HOST_ROOT}/lib", "${envPath:SALTS_BASE_HOST_ROOT}/lib"]
+          }
+        }
       ]
     }
   }

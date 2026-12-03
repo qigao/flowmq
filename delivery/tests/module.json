@@ -1,12 +1,11 @@
 {
   "targets": {
     "delivery_sqlite_runtime": {
-      "kind": "header_only",
       "testOnly": true,
-      "runtimeBins": [
-        "$vcpkgConfig/bin/libsqlite3.dll",
-        "${envPath:TURBODB_ROOT}/lib/turbodb/drivers/turbodb_driver_sqlite.dll"
-      ]
+      "provider": {
+        "root": "$vcpkg",
+        "port": "sqlite3"
+      }
     },
     "test_flowmq_delivery": {
       "kind": "executable",
@@ -14,15 +13,13 @@
         "files": ["test_delivery.c"]
       },
       "private": {
-        "deps": ["flowmq_delivery", "flowmq", "saltsbase_tinytest"]
+        "deps": ["flowmq_delivery", "flowmq", "tinytest"]
       },
       "test": {
         "labels": ["flowmq", "flowmq-delivery"],
         "timeout": 60,
         "workingDirectory": "$builddir/bin",
-        "environment": [
-          "ORM_SQLITE_PLUGIN=./turbodb_driver_sqlite.dll"
-        ]
+        "environment": ["ORM_SQLITE_PLUGIN=${envPath:FLOWMQ_SQLITE_DRIVER}"]
       },
       "runtimeDeps": ["delivery_sqlite_runtime"]
     },
@@ -43,12 +40,10 @@
       "test": {
         "labels": ["flowmq", "flowmq-delivery"],
         "timeout": 130,
-        "tool": "cmake",
-        "args": ["-P", "$moduledir/crash_recovery.cmake", "--", "${artifact:flowmq_delivery_crash_node}"],
+        "tool": "python",
+        "args": ["$moduledir/crash_recovery.py", "${artifact:flowmq_delivery_crash_node}"],
         "workingDirectory": "$builddir/bin",
-        "environment": [
-          "ORM_SQLITE_PLUGIN=./turbodb_driver_sqlite.dll"
-        ]
+        "environment": ["ORM_SQLITE_PLUGIN=${envPath:FLOWMQ_SQLITE_DRIVER}"]
       }
     }
   }

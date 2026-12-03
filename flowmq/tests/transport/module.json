@@ -5,7 +5,7 @@
       "target": {
         "kind": "executable",
         "private": {
-          "deps": ["flowmq_transport_test", "saltsbase_tinytest"]
+          "deps": ["flowmq_transport_test", "tinytest"]
         },
         "test": {
           "labels": ["flowmq", "flowmq-transport"]
@@ -17,7 +17,7 @@
       "target": {
         "kind": "executable",
         "private": {
-          "deps": ["flowmq_transport_test", "saltsbase_tinytest"]
+          "deps": ["flowmq_transport_test", "tinytest"]
         },
         "test": {
           "labels": ["flowmq", "flowmq-transport"],
@@ -33,7 +33,7 @@
         "files": ["test_flowmq_listener_external.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "salts_cnet", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "cnet", "tinytest"],
         "includeDirs": ["../../src/transport/cnet", "../../src/runtime"]
       },
       "test": {
@@ -47,7 +47,7 @@
         "files": ["test_flowmq_message_transport.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "salts_cnet", "saltsbase_tinytest"],
+        "deps": ["flowmq_transport_test", "cnet", "tinytest"],
         "includeDirs": ["../runtime", "../../src/runtime", "../../src/transport/cnet"]
       },
       "test": {
@@ -61,7 +61,7 @@
         "files": ["test_flowmq_kcp_impairment.c"]
       },
       "private": {
-        "deps": ["flowmq_transport_test", "salts_cnet", "saltsbase_native_io", "saltsbase_tinytest"]
+        "deps": ["flowmq_transport_test", "cnet", "native_io", "tinytest"]
       },
       "test": {
         "labels": ["flowmq", "flowmq-transport"],

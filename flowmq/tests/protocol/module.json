@@ -6,7 +6,7 @@
         "files": ["test_flowmq_protocol.c"]
       },
       "private": {
-        "deps": ["flowmq_protocol", "saltsbase_tinytest"],
+        "deps": ["flowmq_protocol", "tinytest"],
         "includeDirs": ["../../src/protocol"]
       },
       "test": {
@@ -19,7 +19,7 @@
         "files": ["test_flowmq_esb.c"]
       },
       "private": {
-        "deps": ["flowmq_protocol", "saltsbase_tinytest"]
+        "deps": ["flowmq_protocol", "tinytest"]
       },
       "test": {
         "labels": ["fmq-release", "flowmq-protocol", "flowmq-esb"]
@@ -31,7 +31,7 @@
         "files": ["test_flowmq_stream_decoder.c"]
       },
       "private": {
-        "deps": ["flowmq_protocol", "saltsbase_tinytest"],
+        "deps": ["flowmq_protocol", "tinytest"],
         "includeDirs": ["../../src/protocol/stream"]
       },
       "test": {
@@ -44,7 +44,7 @@
         "files": ["test_flowmq_owned_stream.c"]
       },
       "private": {
-        "deps": ["flowmq_protocol", "saltsbase_tinytest"],
+        "deps": ["flowmq_protocol", "tinytest"],
         "includeDirs": ["../../src/protocol", "../../src/protocol/stream"]
       },
       "test": {

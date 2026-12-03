@@ -1,7 +1,6 @@
 # FlowMQ implementation
 
-本目录承载独立 `FlowMQ::FlowMQ` 的 protocol、runtime 与公开头文件；仓库根目录是唯一 CMake
-入口。
+本目录承载独立 `FlowMQ::FlowMQ` 的 protocol、runtime 与公开头文件；仓库根目录是Slate 构建入口。
 
 - `flowmq/include`：独立 C API；聚合头为 `flowmq.h`。
 - `flowmq/src/protocol`：全局协议目录、FMQ/6、FMS/3、FES/1 codec 与 bounded stream decoder。

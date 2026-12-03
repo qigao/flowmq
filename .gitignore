@@ -91,3 +91,4 @@ license_encryption.key
 **/license_encryption.key
 **/*_key.rsa
 **/*.lic
+/.openidea/
